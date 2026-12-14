@@ -338,3 +338,48 @@ textarea {resize:vertical}
   *,*::before,*::after {animation:none!important;transition:none!important}
   .reveal-ready .reveal {opacity:1!important;transform:none!important}
 }
+
+/* V3: higher-resolution media and accessible hero slideshow */
+.btn.gold {font-size:16px;gap:0}
+.btn.gold.header-cta {font-size:14px;padding-inline:21px}
+.hero-art {background:none;animation:heroImage 1.15s ease-out both}
+.hero-slide {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% center;opacity:0;transform:scale(1.025);transition:opacity 1.25s ease,transform 1.5s cubic-bezier(.2,.6,.3,1)}
+.hero-slide.is-active {opacity:1;transform:scale(1)}
+.hero-slider-controls {display:flex;align-items:center;gap:17px;margin-top:22px;position:relative;z-index:3}
+.hero-dots {display:flex;align-items:center;gap:8px}
+.hero-dot {width:23px;height:28px;display:grid;place-items:center;border:0;background:transparent;padding:0}
+.hero-dot::before {content:"";display:block;width:8px;height:8px;border-radius:20px;background:#a5bdd6a6;transition:width .24s,background .24s}
+.hero-dot.is-active::before {width:22px;background:#efc580}
+.hero-dot:hover::before {background:#fff1cf}
+.slider-pause {width:31px;height:31px;display:grid;place-items:center;padding:0;border:1px solid #9db8d47a;color:#d9e7f6;background:#0a1e38b0;border-radius:50%;transition:background .2s}
+.slider-pause:hover {background:#244466}
+.slider-pause svg {width:15px;height:15px}
+.slider-pause .play-icon {display:none}
+.slider-pause.is-paused .play-icon {display:block}
+.slider-pause.is-paused .pause-icon {display:none}
+.road-strip {background:linear-gradient(0deg,#071a34,transparent),url("assets/road.webp") center 66%/cover no-repeat}
+.page-head::before {background:linear-gradient(90deg,#071b36 15%,#071b36d6 58%,#071b3677),url("assets/road.webp") right 62%/cover no-repeat}
+.card-image img {object-fit:cover;object-position:center center}
+.detail-photo {max-height:430px;aspect-ratio:16/9;object-fit:cover}
+.location-section {padding:0 0 65px}
+.location-top {display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:24px}
+.location-top h2 {margin-bottom:9px}
+.location-top p {margin:0;color:var(--dim);font-size:15px}
+.map-actions {display:flex;gap:8px;flex-wrap:wrap}
+.map-actions .btn {padding:10px 15px;min-height:44px;font-size:13px}
+.contact-map {height:425px;overflow:hidden;border-radius:14px;border:1px solid #d5dfe6;background:#e4e9ef;box-shadow:0 10px 25px #102d4c12}
+.contact-map iframe {display:block;width:100%;height:100%;border:0}
+@media(min-width:761px) and (max-width:1100px) {
+  .header-cta {display:none}
+  .navigation .mobile-request {display:flex;color:var(--gold)}
+}
+@media(max-width:760px) {
+  .btn.gold {font-size:15px;padding-inline:18px}
+  .hero-slide {object-position:55% center}
+  .hero-slider-controls {margin-top:16px}
+  .location-section {padding-bottom:42px}
+  .location-top {flex-direction:column;align-items:start;gap:14px;margin-bottom:17px}
+  .contact-map {height:340px}
+}
+@media(max-width:365px) {.hero-actions .btn.gold {padding-inline:13px;font-size:14px}}
+@media(prefers-reduced-motion:reduce) {.hero-slide {transition:none!important;transform:none!important}}

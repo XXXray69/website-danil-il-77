@@ -127,3 +127,48 @@ if (form) {
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   document.querySelector('#copy-quote').addEventListener('click', () => copyText(preview.value, status, preview));
 }
+
+// Cross-fade hero slide images every 10 seconds, with explicit pause and manual selection.
+const slider = document.querySelector('#hero-slideshow');
+if (slider) {
+  const slides = [...slider.querySelectorAll('.hero-slide')];
+  const controls = document.querySelector('#hero-slider-controls');
+  const dots = [...controls.querySelectorAll('.hero-dot')];
+  const toggle = controls.querySelector('.slider-pause');
+  let current = 0;
+  let timer = null;
+  let paused = reduced;
+  let focusWithin = false;
+  function showSlide(index) {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === current);
+      dot.setAttribute('aria-pressed', String(i === current));
+    });
+  }
+  function stopTimer() { if (timer !== null) clearInterval(timer); timer = null; }
+  function startTimer() {
+    stopTimer();
+    if (!paused && !focusWithin && !document.hidden) timer = setInterval(() => showSlide(current + 1), 10000);
+  }
+  function renderPause() {
+    toggle.classList.toggle('is-paused', paused);
+    toggle.setAttribute('aria-label', paused ? 'Возобновить автоматическую смену изображений' : 'Приостановить автоматическую смену изображений');
+  }
+  dots.forEach((dot, index) => dot.addEventListener('click', () => { showSlide(index); startTimer(); }));
+  toggle.addEventListener('click', () => {
+    paused = !paused;
+    renderPause();
+    startTimer();
+  });
+  controls.addEventListener('focusin', () => { focusWithin = true; stopTimer(); });
+  controls.addEventListener('focusout', event => {
+    if (!controls.contains(event.relatedTarget)) { focusWithin = false; startTimer(); }
+  });
+  document.addEventListener('visibilitychange', startTimer);
+  controls.hidden = false;
+  showSlide(0);
+  renderPause();
+  startTimer();
+}
