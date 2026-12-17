@@ -111,13 +111,13 @@ img {display:block;max-width:100%}
 .about-lead {font-size:21px;font-weight:700;line-height:1.42;margin:0 0 16px}
 .about p:not(.eyebrow):not(.about-lead) {color:var(--dim)}
 .cta-band {position:relative;isolation:isolate;overflow:hidden;background:#081e3a;padding:52px 0}
-.cta-band::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081e3a 0%,#081e3aab 65%,#071a36a6),url("assets/road-end.webp") right center/auto 145% no-repeat}
+.cta-band::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,#08121f,#12243a 70%,#1b2431)}
 .cta-inner {display:flex;justify-content:space-between;align-items:center;gap:30px}
 .cta-inner h2 {font-size:clamp(25px,2.4vw,36px);max-width:760px;margin-bottom:10px}
 .cta-inner p {color:var(--muted);margin:0;max-width:570px}
 .cta-inner .btn {flex-shrink:0}
 .page-head {position:relative;isolation:isolate;overflow:hidden;padding:32px 0 55px;background:radial-gradient(ellipse at right bottom,#1a4a7b,#071b36 68%);border-bottom:1px solid #5e86b044}
-.page-head::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#071b36 15%,#071b36d6 58%,#071b3677),url("assets/road.webp") bottom right/100% auto no-repeat;opacity:.72}
+.page-head::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#071b36 15%,#071b36d6 58%,#071b3677);opacity:.72}
 .breadcrumbs {display:flex;flex-wrap:wrap;gap:9px;font-size:12px;line-height:1.4;color:#aac0db;margin-bottom:33px}
 .breadcrumbs a:hover {color:var(--gold)}
 .breadcrumbs [aria-current] {color:#e9d8b8}
@@ -358,7 +358,7 @@ textarea {resize:vertical}
 .slider-pause.is-paused .play-icon {display:block}
 .slider-pause.is-paused .pause-icon {display:none}
 .road-strip {background:linear-gradient(0deg,#071a34,transparent),url("assets/road.webp") center 66%/cover no-repeat}
-.page-head::before {background:linear-gradient(90deg,#071b36 15%,#071b36d6 58%,#071b3677),url("assets/road.webp") right 62%/cover no-repeat}
+.page-head::before {background:linear-gradient(90deg,#071b36 15%,#071b36d6 58%,#071b3677)}
 .card-image img {object-fit:cover;object-position:center center}
 .detail-photo {max-height:430px;aspect-ratio:16/9;object-fit:cover}
 .location-section {padding:0 0 65px}
@@ -486,7 +486,7 @@ h2 em,.geo-intro h1 em,.about-hero h1 em,.hero h1 em {
 .circle-arrow {border:1px solid #cc9e5e70;background:#111b2d;color:#eac48b}
 .card-link:hover .circle-arrow {background:#c59b5c;color:#101013}
 .page-head {background:#070e1b;padding:36px 0 56px;border-bottom:1px solid #a48b5939}
-.page-head::before {background:linear-gradient(90deg,#070e1b 0%,#070e1beb 27%,#070e1b6e 68%,#070e1b3d),url("assets/hero-night-3.webp") right 61%/cover no-repeat;opacity:.85}
+.page-head::before {background-image:linear-gradient(90deg,#070e1be8 0%,#070e1bb0 27%,#070e1b35 62%,#070e1b18),var(--page-banner,none);background-position:center,var(--page-position,right 53%);background-size:cover,cover;background-repeat:no-repeat;opacity:.96}
 .page-heading h1 {font-style:italic}
 .page-heading p {color:#c3cddc}
 .detail-panel {border-left:2px solid #d5ab68}
@@ -506,7 +506,7 @@ input:focus,select:focus,textarea:focus {background:#15243a;border-color:#e3ba78
 .dialog {background:#101d2e;border-color:#b69764}
 .footer {background:#040911;border-top:1px solid #bca07029}
 .cta-band {background:#080f1d;border-top:1px solid #c69c5f36}
-.cta-band::before {background:linear-gradient(90deg,#070e1a 3%,#070e1ae0 43%,#070e1a69),url("assets/hero-night-3.webp") right 73%/cover no-repeat}
+.cta-band::before {background:radial-gradient(ellipse at 92% 10%,#c9974724,transparent 58%),radial-gradient(ellipse at 68% 115%,#31558c42,transparent 65%),linear-gradient(115deg,#070e1a,#101c2d 80%)}
 .about {background:linear-gradient(130deg,#08101c,#142337);color:var(--white)}
 .about-grid {padding-block:14px}
 
@@ -546,7 +546,7 @@ input:focus,select:focus,textarea:focus {background:#15243a;border-color:#e3ba78
 .globe-control:hover,.globe-control.is-paused {background:#9e783d33;border-color:#d6b17a}
 .globe-disclaimer {text-align:right;color:#9eb0c4;font-size:11px;line-height:1.45;margin:9px 0 0}
 .geo-banner {position:relative;overflow:hidden;isolation:isolate;background:#060b15;padding:67px 0;border-top:1px solid #c0a26631}
-.geo-banner::before {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#060b15 3%,#060b15e8 29%,#060b155c 55%,#060b1520),linear-gradient(0deg,#060b15bb,transparent 70%),url("assets/hero-night-2.webp") 70% 65%/cover no-repeat}
+.geo-banner::before {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#060b15 3%,#060b15e8 29%,#060b155c 55%,#060b1520),linear-gradient(0deg,#060b15bb,transparent 70%),url("assets/scene-rail.webp") 72% 58%/cover no-repeat}
 .geo-banner-copy {max-width:620px}
 .geo-banner-copy h2 {font-size:clamp(28px,3.8vw,48px);font-style:italic;text-transform:none;margin-bottom:24px}
 .geo-banner .checklist {color:#d1dce8}
@@ -601,7 +601,7 @@ input:focus,select:focus,textarea:focus {background:#15243a;border-color:#e3ba78
   .menu-toggle {border-color:#c4a57175}
   .hero {padding-top:260px;min-height:auto;display:block}
   .hero-art {inset:0 0 auto;height:345px;mask-image:linear-gradient(black 58%,transparent 100%)}
-  .hero-slide {object-position:67% center}
+  .hero-slide {object-position:71% center}
   .hero-gradient {background:linear-gradient(0deg,#060c17 0%,#060c17 44%,transparent 81%),linear-gradient(90deg,#05091445,transparent 65%)}
   .hero-content {padding:0 0 42px}
   .hero h1 {max-width:none}
@@ -638,7 +638,7 @@ input:focus,select:focus,textarea:focus {background:#15243a;border-color:#e3ba78
   .globe-controls {justify-content:flex-start}
   .globe-disclaimer {text-align:left;margin-inline:6px;font-size:10px}
   .geo-banner {padding:50px 0;min-height:370px}
-  .geo-banner::before {background:linear-gradient(90deg,#060b15db,#060b15a8 50%,#060b1555),linear-gradient(0deg,#060b15dd,transparent 80%),url("assets/hero-night-2.webp") 65% center/cover no-repeat}
+  .geo-banner::before {background:linear-gradient(90deg,#060b15db,#060b15a8 50%,#060b1555),linear-gradient(0deg,#060b15dd,transparent 80%),url("assets/scene-rail.webp") 68% center/cover no-repeat}
   .home-network {grid-template-columns:1fr;gap:0}
   .network-intro {max-width:none;padding:26px;border-radius:16px}
   .globe-stage--compact {height:min(99vw,450px)}
@@ -696,4 +696,44 @@ input:focus,select:focus,textarea:focus {background:#15243a;border-color:#e3ba78
   .geo-shell {gap:16px}
   .geo-copy .geo-lead {margin:16px 0 20px}
   .globe-stage {height:min(103vw,510px)}
+}
+
+
+/* V7: distinct thematic imagery. Only one photographic placement per asset. */
+.page-head--contacts {--page-banner:url("assets/scene-contacts.webp");--page-position:right 57%}
+.page-head--warehouse {--page-banner:url("assets/scene-warehouse.webp");--page-position:right 54%}
+.page-head--quote {--page-banner:url("assets/scene-quote.webp");--page-position:right 48%}
+.page-head--solid {--page-banner:url("assets/scene-solid.webp");--page-position:right 55%}
+.page-head--liquid {--page-banner:url("assets/scene-liquid.webp");--page-position:right 50%}
+.page-head--oversize {--page-banner:url("assets/scene-oversize.webp");--page-position:right 49%}
+.page-head--error {background:radial-gradient(ellipse at 85% 50%,#182e4a,#07101c 68%)}
+.page-head--error::before {background:radial-gradient(ellipse at 80% 10%,#c8a05e1f,transparent 62%),linear-gradient(105deg,#07101a,#12223988)}
+.page-head--solid,.page-head--liquid,.page-head--oversize {min-height:clamp(290px,25vw,390px);display:flex;align-items:center;padding-top:37px;padding-bottom:58px}
+.page-head--solid h1,.page-head--liquid h1,.page-head--oversize h1 {max-width:900px}
+.page-head--solid .page-heading p,.page-head--liquid .page-heading p,.page-head--oversize .page-heading p {max-width:580px}
+.detail-grid:has(.detail-summary) {grid-template-columns:minmax(0,.91fr) minmax(0,1.09fr);gap:clamp(28px,5vw,75px);align-items:center}
+.detail-summary {border-left:2px solid #d5ab68;padding:17px 0 17px 25px}
+.detail-summary h2 {font-size:clamp(28px,3vw,42px);text-transform:none;font-style:italic;line-height:1.13;color:#f3dfb8;margin-bottom:17px}
+.detail-summary .detail-description {color:#c3cfde;font-size:clamp(17px,1.4vw,20px);line-height:1.7;margin:0}
+.services-preview .service-card {border-top:2px solid #c5a16b;background:linear-gradient(145deg,#17263b,#0d1726 76%)}
+.services-preview .service-body {padding:24px 25px;min-height:190px}
+.services-preview .service-body h3 {max-width:100%;margin-bottom:13px;font-size:clamp(20px,1.8vw,26px)}
+.services-preview .card-link {margin-top:auto}
+.service-card .card-image img {filter:saturate(.88) brightness(.91)}
+/* Compact independent controls, without the former text panel under the globe. */
+.globe-bottom {width:max-content;max-width:100%;align-self:flex-end;background:none;border:0;border-radius:0;padding:0;gap:8px;justify-content:flex-end;margin-top:-13px}
+.globe-bottom .globe-controls {gap:8px;justify-content:flex-end}
+.globe-disclaimer {margin-top:11px}
+.about-story .about-photo {object-position:48% center}
+@media(max-width:760px) {
+  .page-head::before {background-image:linear-gradient(90deg,#070e1bec 0%,#070e1bd3 50%,#070e1b57 100%),var(--page-banner,none);background-position:center,var(--page-position,right center)}
+  .page-head--error::before {background:radial-gradient(ellipse at 80% 10%,#c8a05e1f,transparent 62%)}
+  .page-head--solid,.page-head--liquid,.page-head--oversize {min-height:260px;padding-top:24px;padding-bottom:37px}
+  .detail-grid:has(.detail-summary) {grid-template-columns:1fr;gap:25px}
+  .detail-summary {padding:12px 0 12px 18px}
+  .detail-summary h2 {font-size:29px;margin-bottom:12px}
+  .detail-summary .detail-description {font-size:16px;line-height:1.65}
+  .services-preview .service-body {min-height:165px;padding:21px}
+  .globe-bottom {padding:0;margin-top:-8px;align-self:flex-end}
+  .globe-disclaimer {margin-top:11px}
 }
