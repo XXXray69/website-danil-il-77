@@ -172,3 +172,68 @@ if (slider) {
   renderPause();
   startTimer();
 }
+
+// Short plane flight on normal internal page links. Keep native navigation
+// for same-page anchors, external links, new tabs and reduced-motion users.
+(() => {
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = 680;
+  let flight = null;
+  let fallback = null;
+  let navigating = false;
+
+  function clearFlight() {
+    clearTimeout(fallback);
+    fallback = null;
+    if (flight) flight.remove();
+    flight = null;
+    navigating = false;
+  }
+
+  window.addEventListener('pageshow', clearFlight);
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        motion.matches || !(event.target instanceof Element)) return;
+
+    const link = event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') ||
+        (link.target && link.target.toLowerCase() !== '_self')) return;
+
+    const href = link.getAttribute('href').trim();
+    if (!href || href.startsWith('#')) return;
+    const destination = new URL(link.href, location.href);
+    if (!['http:', 'https:', 'file:'].includes(destination.protocol) ||
+        destination.protocol !== location.protocol ||
+        destination.origin !== location.origin ||
+        !/\.html$/i.test(destination.pathname) ||
+        (destination.pathname === location.pathname &&
+         destination.search === location.search)) return;
+
+    event.preventDefault();
+    if (navigating) return;
+    navigating = true;
+
+    const overlay = document.createElement('div');
+    overlay.className = 'page-flight';
+    overlay.setAttribute('aria-hidden', 'true');
+    const angle = Math.atan2(window.innerHeight + 170, -window.innerWidth - 170)
+      * 180 / Math.PI + 90;
+    overlay.style.setProperty('--flight-tilt', angle + 'deg');
+    overlay.innerHTML = '<div class="flight-position"><div class="flight-aircraft"><div class="flight-trail"></div></div></div>';
+    flight = overlay;
+
+    let finished = false;
+    function openPage() {
+      if (finished || flight !== overlay) return;
+      finished = true;
+      clearTimeout(fallback);
+      location.assign(destination.href);
+    }
+    overlay.querySelector('.flight-position').addEventListener('animationend', openPage, { once: true });
+    document.body.append(overlay);
+    // Fallback if the animation is disabled or animationend is not delivered.
+    fallback = window.setTimeout(openPage, duration + 80);
+  });
+})();
