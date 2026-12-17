@@ -24,7 +24,7 @@ document.addEventListener('keydown', event => {
 document.addEventListener('click', event => {
   if (!nav.contains(event.target) && !menu.contains(event.target)) closeMenu();
 });
-window.addEventListener('resize', () => { if (window.innerWidth > 760) closeMenu(); });
+window.addEventListener('resize', () => { if (window.innerWidth > 950) closeMenu(); });
 const updateHeader = () => header.classList.toggle('scrolled', window.scrollY > 12);
 window.addEventListener('scroll', updateHeader, { passive: true });
 updateHeader();
@@ -177,7 +177,7 @@ if (slider) {
 // for same-page anchors, external links, new tabs and reduced-motion users.
 (() => {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const duration = 680;
+  const duration = 820;
   let flight = null;
   let fallback = null;
   let navigating = false;
@@ -218,10 +218,11 @@ if (slider) {
     const overlay = document.createElement('div');
     overlay.className = 'page-flight';
     overlay.setAttribute('aria-hidden', 'true');
-    const angle = Math.atan2(window.innerHeight + 170, -window.innerWidth - 170)
-      * 180 / Math.PI + 90;
+    // Follow the diagonal with a moderate bank angle on narrow screens.
+    const bearing = Math.atan2(window.innerHeight, -window.innerWidth) * 180 / Math.PI;
+    const angle = Math.max(-42, Math.min(-12, bearing - 184));
     overlay.style.setProperty('--flight-tilt', angle + 'deg');
-    overlay.innerHTML = '<div class="flight-position"><div class="flight-aircraft"><div class="flight-trail"></div></div></div>';
+    overlay.innerHTML = '<div class="flight-position"><img class="flight-aircraft" src="assets/airplane-flight.webp" alt="" draggable="false"></div>';
     flight = overlay;
 
     let finished = false;

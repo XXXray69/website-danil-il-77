@@ -7,15 +7,61 @@
 <meta name="description" content="Грузоперевозки по России и странам СНГ.">
 <title>География перевозок | ИЛ-77</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/airplane-flight.webp" as="image">
 <link rel="stylesheet" href="styles.css">
 <script src="script.js" defer></script>
+<script src="globe-texture.js" defer></script>
+<script src="globe.js" defer></script>
 </head>
-<body id="top" class=""><a href="#main" class="skip">Перейти к содержимому</a>
-<header class="header"><div class="container header-inner"><a class="brand" href="index.html" aria-label="ИЛ-77, главная"><span class="logo">ИЛ-77</span><span class="brand-label">ТРАНСПОРТ<br>И ЛОГИСТИКА</span></a><nav class="navigation" id="navigation" aria-label="Основная навигация"><a href="index.html">Главная</a><a href="services.html">Услуги</a><a href="geography.html" class="active" aria-current="page">География</a><a href="about.html">О компании</a><a href="contacts.html">Контакты</a><a class="mobile-request" href="request.html">Рассчитать стоимость →</a></nav><a class="btn gold header-cta" href="request.html" aria-label="Рассчитать стоимость перевозки">Рассчитать стоимость</a><button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button></div></header>
-<main id="main"><section class="page-head "><div class="container"><nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">География</span></nav><div class="page-heading"><h1>География перевозок</h1><p>Доставляем грузы по России и странам СНГ. Маршрут подбираем индивидуально.</p></div></div></section><section class="route-section"><div class="container geography-grid"><div class="reveal"><h2>Маршруты по<br>России и СНГ</h2><p class="section-lead">Каждая перевозка требует своего решения. Учитываем характеристики груза, точки отправления и назначения и доступные условия доставки.</p><ul class="checklist"><li>Межрегиональные перевозки</li><li>Маршруты по странам СНГ</li><li>Сопровождение перевозки</li></ul><a class="btn outline" href="request.html" >Уточнить маршрут<span aria-hidden="true">→</span></a></div><figure class="map-art reveal"><img src="assets/routes.webp" alt="Схематическая карта транспортной сети" width="1752" height="897"><figcaption>Иллюстрация сети, не перечень гарантированных маршрутов</figcaption></figure></div></section>
+<body id="top" class="geography-page"><a href="#main" class="skip">Перейти к содержимому</a>
+<header class="header"><div class="container header-inner"><a class="brand" href="index.html" aria-label="ИЛ-77, главная"><span class="logo">ИЛ 77</span><span class="brand-label">ТРАНСПОРТ<br>И ЛОГИСТИКА</span></a><nav class="navigation" id="navigation" aria-label="Основная навигация"><a href="index.html">Главная</a><a href="services.html">Услуги</a><a href="geography.html" class="active" aria-current="page">География</a><a href="about.html">О компании</a><a href="contacts.html">Контакты</a><a class="mobile-request" href="request.html">Рассчитать стоимость</a></nav><a class="btn gold header-cta" href="request.html" aria-label="Рассчитать стоимость перевозки">Рассчитать стоимость</a><button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button></div></header>
+<main id="main">
+<section class="geo-hero" aria-labelledby="geo-title">
+ <div class="container geo-shell">
+  <div class="geo-intro hero-reveal">
+   <div class="geo-copy">
+   <nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">География</span></nav>
+   <p class="eyebrow">География компании</p>
+   <h1 id="geo-title">Глобальная<br>логистика<br><em>без границ</em></h1>
+   <p class="geo-lead">Доставляем грузы по России и странам СНГ. Каждую перевозку планируем индивидуально.</p>
+   <a class="btn gold" href="request.html">Рассчитать маршрут</a>
+   </div>
+   <div class="geo-metrics">
+    <div><span class="geo-metric-icon" aria-hidden="true">◎</span><div><strong>Россия</strong><small>Межрегиональные перевозки</small></div></div>
+    <div><span class="geo-metric-icon" aria-hidden="true">◉</span><div><strong>СНГ</strong><small>Международные направления</small></div></div>
+    <div><span class="geo-metric-icon" aria-hidden="true">◷</span><div><strong>24/7</strong><small>Сопровождение перевозок</small></div></div>
+   </div>
+  </div>
+  <div class="geo-globe-card" data-globe-card>
+   <div class="globe-status"><span class="legend-dot"></span> Сеть маршрутов <small>Демонстрационный режим</small></div>
+   <div class="globe-stage" data-globe>
+    <img class="globe-poster" src="assets/globe-poster.webp" alt="Ночная поверхность Земли, вид на Евразию" width="1000" height="1000" fetchpriority="high">
+    <canvas tabindex="0" role="img" aria-label="Вращающийся глобус с демонстрационными маршрутами и метками городов. Для вращения используйте перетаскивание или клавиши со стрелками."></canvas>
+  </div>
+   <div class="globe-bottom">
+    <div class="globe-help"><strong>Интерактивный глобус</strong><span>Перетаскивайте мышью или пальцем</span></div>
+    <div class="globe-controls">
+     <button type="button" class="globe-control" data-globe-toggle hidden aria-pressed="false">Пауза</button>
+     <button type="button" class="globe-control" data-globe-reset hidden>Сбросить вид</button>
+    </div>
+   </div>
+   <p class="globe-disclaimer">Метки и дуги показывают условные связи между городами и не являются данными о текущих перевозках.</p>
+  </div>
+ </div>
+</section>
+<section class="geo-banner">
+ <div class="container geo-banner-inner">
+  <div class="geo-banner-copy reveal">
+   <p class="eyebrow">Наши направления</p>
+   <h2>От пункта отправления<br><em>до места назначения</em></h2>
+   <ul class="checklist"><li>Межрегиональные перевозки по России</li><li>Маршруты по странам СНГ</li><li>Сопровождение на каждом этапе</li></ul>
+   <a class="btn outline" href="request.html">Уточнить маршрут</a>
+  </div>
+ </div>
+</section>
 <section class="section-light info-section"><div class="container"><div class="section-top reveal"><div><p class="eyebrow dark">Планирование маршрута</p><h2>Что нужно для расчета</h2></div></div><div class="info-grid"><article class="info-card reveal"><h3>Откуда и куда</h3><p>Укажите города отправления и назначения. Если адреса уже известны, добавьте их в комментарий.</p></article><article class="info-card reveal"><h3>Характеристики груза</h3><p>Тип груза, вес, объем и особые условия перевозки помогут подобрать транспорт.</p></article><article class="info-card reveal"><h3>Желаемые сроки</h3><p>Сообщите предполагаемую дату погрузки и требования к срокам доставки.</p></article></div></div></section><section class="cta-band"><div class="container cta-inner reveal"><div><h2>Узнайте стоимость своего маршрута</h2><p>Расскажите о своем грузе и маршруте. Подберем подходящее решение.</p></div><a class="btn gold" href="request.html" >Запросить расчет</a></div></section></main>
 <footer class="footer"><div class="container footer-grid">
- <div><a class="brand" href="index.html" aria-label="ИЛ-77, главная"><span class="logo">ИЛ-77</span><span class="brand-label">ТРАНСПОРТ<br>И ЛОГИСТИКА</span></a><p class="slogan">Масштаб империи.<br>Надежность доставки!</p></div>
+ <div><a class="brand" href="index.html" aria-label="ИЛ-77, главная"><span class="logo">ИЛ 77</span><span class="brand-label">ТРАНСПОРТ<br>И ЛОГИСТИКА</span></a><p class="slogan">Масштаб империи.<br>Надежность доставки!</p></div>
  <div><h2>Разделы сайта</h2><nav aria-label="Навигация в подвале" class="footer-links"><a href="services.html">Услуги</a><a href="geography.html">География перевозок</a><a href="about.html">О компании</a><a href="request.html">Рассчитать перевозку</a></nav></div>
  <div><h2>На связи</h2><a class="phone-link" href="tel:+78005509290">8 800 550 92 90</a><a href="mailto:info@il-77.ru">info@il-77.ru</a><address>г. Энгельс, ул. Демократическая,<br>д. 1, оф. 425</address></div>
  </div><div class="container footer-bottom"><span>© <span id="year">2026</span> ООО «Империя Логистики 77»</span><a href="contacts.html">Реквизиты компании</a><a href="#top" class="back-top">Наверх ↑</a></div></footer>

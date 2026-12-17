@@ -384,48 +384,316 @@ textarea {resize:vertical}
 @media(max-width:365px) {.hero-actions .btn.gold {padding-inline:13px;font-size:14px}}
 @media(prefers-reduced-motion:reduce) {.hero-slide {transition:none!important;transform:none!important}}
 
-/* V4: short, branded flight between pages. */
+/* V5: photorealistic aircraft transition between pages. */
 .page-flight {
   position:fixed;inset:0;z-index:1000;overflow:hidden;
   pointer-events:none;isolation:isolate;
 }
 .page-flight::before {
   content:"";position:absolute;inset:0;background:#06162d;
-  animation:flight-shade 680ms ease-in-out both;
+  animation:flight-shade 820ms ease-in-out both;
 }
 .flight-position {
   position:absolute;left:0;top:0;width:0;height:0;
-  animation:flight-across 680ms linear both;
-  will-change:transform;
+  animation:flight-across 820ms cubic-bezier(.36,.14,.64,.86) both;
+  will-change:transform,opacity;
 }
 .flight-aircraft {
-  position:absolute;width:clamp(64px,7vw,100px);aspect-ratio:1/1;
-  transform:translate(-50%,-50%) rotate(var(--flight-tilt,240deg));
-  filter:drop-shadow(0 3px 3px #06162d80);
+  position:absolute;top:0;left:0;display:block;width:clamp(280px,48vw,720px);
+  max-width:none;height:auto;
+  transform:translate(-50%,-50%) rotate(var(--flight-tilt,-30deg));
+  filter:drop-shadow(0 10px 12px #06162d66);
+  user-select:none;
 }
-.flight-aircraft::before {
-  content:"";position:absolute;inset:0;z-index:1;
-  background:linear-gradient(135deg,#fff6dc 5%,#f1cb88 48%,#c9974e 100%);
-  clip-path:polygon(50% 1%,53% 3%,56% 10%,57% 33%,95% 58%,97% 67%,58% 55%,57% 78%,72% 91%,73% 97%,50% 89%,27% 97%,28% 91%,43% 78%,42% 55%,3% 67%,5% 58%,43% 33%,44% 10%,47% 3%);
-}
-.flight-trail {
-  position:absolute;left:50%;top:75%;width:43%;
-  height:clamp(100px,15vw,230px);transform:translateX(-50%);
-  opacity:.75;
-}
-.flight-trail::before,.flight-trail::after {
-  content:"";position:absolute;top:0;width:2px;height:100%;
-  border-radius:50%;
-  background:linear-gradient(to bottom,#ffe3a7, #efc58055 48%,transparent);
-}
-.flight-trail::before {left:15%}
-.flight-trail::after {right:15%}
 @keyframes flight-across {
-  from {transform:translate3d(calc(100vw + 75px),-75px,0)}
-  to {transform:translate3d(-95px,calc(100vh + 95px),0)}
+  0% {transform:translate3d(108vw,-10vh,0);opacity:0}
+  12% {opacity:1}
+  88% {opacity:1}
+  100% {transform:translate3d(-8vw,110vh,0);opacity:0}
 }
 @keyframes flight-shade {
   0%,100% {opacity:0}
-  40%,65% {opacity:.16}
+  35%,65% {opacity:.15}
+}
+@media(max-width:760px) {
+  .flight-aircraft {width:clamp(240px,80vw,540px)}
 }
 @media(prefers-reduced-motion:reduce) {.page-flight {display:none!important}}
+
+/* V6 — cinematic navy/gold visual system. */
+:root {
+  --navy:#060c17; --navy2:#0a1424; --blue:#102641; --gold:#efc580;
+  --gold-dark:#b18344; --white:#f5f7fb; --muted:#bbc9d9; --ink:#f2f5f9;
+  --dim:#a9b8cb; --paper:#0e1b2b; --line:#364557; --max:1360px;
+}
+body {background:#060c17;color:var(--white)}
+h1,h2 {letter-spacing:-.043em}
+h2 em,.geo-intro h1 em,.about-hero h1 em,.hero h1 em {
+  color:var(--gold);font-style:inherit;
+  background:linear-gradient(100deg,#ffe2a5 0%,#d1a05b 76%,#eac182);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.header {background:rgba(4,9,17,.94);border-bottom-color:#c3a37023;backdrop-filter:blur(18px)}
+.header.scrolled {box-shadow:0 6px 25px #0008}
+.logo {position:relative;font-size:42px;font-weight:900;letter-spacing:-3px;padding-right:24px;transform:skew(-6deg)}
+.logo::after {content:"";position:absolute;width:37px;height:22px;right:2px;top:-2px;border-top:3px solid #e8bb73;border-right:3px solid #e8bb73;border-radius:50%;transform:rotate(-25deg);pointer-events:none}
+.brand-label {display:none}
+.navigation {gap:clamp(20px,3vw,44px)}
+.navigation a {font-size:14px;color:#d4deeb}
+.navigation a.active,.navigation a:hover {color:#f3d19a}
+.navigation a::after {height:2px;background:#e8c083;box-shadow:0 0 11px #ffd48366}
+.btn {font-size:14px;border-radius:13px;font-weight:700;letter-spacing:-.02em}
+.btn.gold {background:linear-gradient(125deg,#ffe6ba,#eac17d 53%,#c99750);border-color:#f5d496;color:#100e0a;box-shadow:0 8px 26px #e9b65b2d;padding-inline:26px}
+.btn.gold:hover {background:linear-gradient(125deg,#fff1ce,#f3cc8c,#d5a25e);box-shadow:0 10px 32px #efbf6d55}
+.btn.gold.header-cta {border-radius:29px;font-size:13px;background:#070e1cbb;color:#f5e1b9;border-color:#cda26699;box-shadow:none;padding-inline:23px}
+.btn.gold.header-cta:hover {background:#b18a4433;box-shadow:0 0 17px #e1b87622}
+.btn.outline,.btn.outline-dark {background:#0b1528a8;color:#f4dfbb;border-color:#bf975d99;border-radius:12px}
+.btn.outline:hover,.btn.outline-dark:hover {background:#bd935627;border-color:#efc580}
+.eyebrow,.eyebrow.dark {color:#dec493;letter-spacing:.18em;font-size:11px}
+.eyebrow::before {background:linear-gradient(90deg,transparent,#e9bf7e);width:38px}
+.hero {min-height:clamp(620px,52vw,790px);background:#060b14;isolation:isolate;align-items:center}
+.hero-art {inset:0;mask-image:none;opacity:1;animation:none}
+.hero-slide {object-position:67% center;transform:scale(1.025);transition:opacity 1.1s ease,transform 1.6s ease}
+.hero-gradient {background:linear-gradient(90deg,#050914 0%,#050914dc 18%,#05091462 43%,#05091400 68%),linear-gradient(0deg,#060c17 0%,#060c1759 14%,transparent 34%),linear-gradient(180deg,#05091435,transparent 35%)}
+.hero-content {padding:70px 0 94px}
+.hero h1 {max-width:760px;font-size:clamp(36px,4.0vw,61px);line-height:1.04;font-style:italic;letter-spacing:-.05em;text-shadow:0 3px 22px #0008}
+.hero h1 .hero-wordmark {font:italic 900 clamp(76px,9vw,140px)/.91 Arial,sans-serif;letter-spacing:-.095em;margin:19px 0 15px;transform:skew(-4deg);transform-origin:left center;color:#fff;text-shadow:0 6px 25px #0009}
+.hero h1 .hero-tagline {font-size:clamp(36px,4.0vw,61px);white-space:nowrap;letter-spacing:-.055em}
+.hero h1 em {margin-top:4px;white-space:nowrap;text-shadow:none}
+.hero-subtitle {max-width:440px;color:#d2dbe7;line-height:1.58;margin:25px 0 29px}
+.hero-slider-controls {margin-top:25px}
+.road-strip {display:none}
+.advantages-wrap {background:#060c17;padding:0 0 28px}
+.advantages {position:relative;min-height:104px;margin-top:-42px;padding:20px 10px;background:linear-gradient(145deg,#17263bf0,#0a1424e8 65%,#211b15e8);border:1px solid #cba96b55;border-radius:20px;box-shadow:0 17px 45px #0006;backdrop-filter:blur(15px)}
+.advantage {font-size:13px;color:#e5e9f0}
+.advantage:not(:last-child) {border-color:#b08b5144}
+.advantage svg {stroke:#e8c182;filter:drop-shadow(0 0 5px #e9b35730)}
+.section-light {background:linear-gradient(135deg,#0b1525,#080f1c 64%,#101b2c);color:var(--ink)}
+.services,.detail-section,.info-section,.contacts-section,.about {padding-top:72px;padding-bottom:72px}
+.section-top h2 {max-width:780px}
+.service-card,.detail-panel,.info-card,.contact-panel,.requisites-panel {
+  background:linear-gradient(145deg,#182637,#101a2a 64%,#0c1522);
+  border:1px solid #ac925d35;border-radius:15px;box-shadow:0 12px 30px #0004;color:var(--white);
+}
+.service-card:hover {border-color:#e4b97690;box-shadow:0 17px 45px #0009}
+.service-card .card-image {background:#0b172a;position:relative}
+.service-card .card-image::after {content:"";position:absolute;inset:auto 0 0;height:65%;background:linear-gradient(0deg,#0d172b77,transparent);pointer-events:none}
+.card-image img {height:clamp(180px,16vw,245px)}
+.service-body {padding:25px}
+.service-body h3 {color:#f3f5f8}
+.card-link,.text-link {color:#edc988}
+.text-link:hover,.contact-large:hover {color:#ffe7b0}
+.circle-arrow {border:1px solid #cc9e5e70;background:#111b2d;color:#eac48b}
+.card-link:hover .circle-arrow {background:#c59b5c;color:#101013}
+.page-head {background:#070e1b;padding:36px 0 56px;border-bottom:1px solid #a48b5939}
+.page-head::before {background:linear-gradient(90deg,#070e1b 0%,#070e1beb 27%,#070e1b6e 68%,#070e1b3d),url("assets/hero-night-3.webp") right 61%/cover no-repeat;opacity:.85}
+.page-heading h1 {font-style:italic}
+.page-heading p {color:#c3cddc}
+.detail-panel {border-left:2px solid #d5ab68}
+.detail-photo,.about-photo {border-radius:17px;border:1px solid #bca27247;box-shadow:0 14px 36px #0007}
+.contact-line,.requisites div,.section-divider,.steps li {border-color:#7c94b34d}
+.section-divider {background:#7c94b34d}
+.steps li::before,.dark-list li::before {color:#e0b776}
+.info-card {border-top:2px solid #c39c65}
+.value-section {background:linear-gradient(120deg,#0d1b2c,#070e19)}
+.value-grid {gap:16px}
+.value-card {padding:25px 23px;border:1px solid #aa8b5855;border-top:2px solid #caa66c;border-radius:15px;background:linear-gradient(145deg,#11233a,#0d1625);box-shadow:0 10px 25px #0003}
+.value-card h3 {color:#f3dfb8}
+.request {background:radial-gradient(ellipse at right top,#1a2a40,#080f1c 70%)}
+.quote-form {background:linear-gradient(145deg,#192b40,#111b2b);border-color:#ad925a75;box-shadow:0 15px 40px #0005}
+input,select,textarea {background:#0b1423;border-color:#667b986b}
+input:focus,select:focus,textarea:focus {background:#15243a;border-color:#e3ba78}
+.dialog {background:#101d2e;border-color:#b69764}
+.footer {background:#040911;border-top:1px solid #bca07029}
+.cta-band {background:#080f1d;border-top:1px solid #c69c5f36}
+.cta-band::before {background:linear-gradient(90deg,#070e1a 3%,#070e1ae0 43%,#070e1a69),url("assets/hero-night-3.webp") right 73%/cover no-repeat}
+.about {background:linear-gradient(130deg,#08101c,#142337);color:var(--white)}
+.about-grid {padding-block:14px}
+
+/* Animated globe — the same mathematical projection is used for pins/routes. */
+.geo-hero,.home-geography {position:relative;overflow:hidden;background:radial-gradient(ellipse at 74% 44%,#142947 0%,#091424 40%,#050b15 73%);isolation:isolate}
+.geo-hero::before,.home-geography::before {content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle,#d2e6ff55 0 .7px,transparent 1.4px),radial-gradient(circle,#739ac740 0 .6px,transparent 1.2px);background-size:121px 113px,177px 161px;background-position:24px 12px,55px 85px;opacity:.45;mask-image:linear-gradient(90deg,transparent 10%,#000 55%)}
+.geo-shell {display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.55fr);align-items:center;gap:14px;padding-top:24px;padding-bottom:29px}
+.geo-intro {position:relative;z-index:2;padding:25px 0 40px}
+.geo-intro .breadcrumbs {margin:0 0 32px}
+.geo-intro .eyebrow {margin-bottom:20px}
+.geo-intro h1 {font-style:italic;font-size:clamp(49px,5.25vw,82px);letter-spacing:-.062em;line-height:1.025;text-transform:none;text-shadow:0 4px 24px #0006}
+.geo-intro h1 em,.about-hero h1 em {text-shadow:none}
+.geo-lead {max-width:420px;color:#c5d3e2;font-size:clamp(16px,1.3vw,20px);line-height:1.55;margin:26px 0 27px}
+.geo-metrics {display:grid;gap:0;max-width:365px;margin-top:31px;background:linear-gradient(130deg,#1a2d468e,#0b1523ee);border:1px solid #a58a5554;border-radius:17px;padding:6px 20px;box-shadow:0 10px 40px #0004}
+.geo-metrics>div {display:flex;align-items:center;gap:15px;padding:12px 0}
+.geo-metrics>div+div {border-top:1px solid #c2a67829}
+.geo-metric-icon {width:29px;flex-shrink:0;text-align:center;color:#e9c184;font-size:27px;line-height:1}
+.geo-metrics strong {display:block;font-size:19px;color:#f8e0b4;letter-spacing:-.035em;line-height:1.3}
+.geo-metrics small {color:#b4c3d6;font-size:12px;line-height:1.3}
+.geo-globe-card {position:relative;min-width:0;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-self:stretch}
+.globe-stage {height:clamp(490px,50vw,760px);position:relative;width:100%;min-width:0;isolation:isolate;margin:0 auto}
+.globe-stage::before {content:"";position:absolute;inset:14% 0 13%;border:1px solid #b8d5fa16;border-radius:50%;transform:rotate(-30deg) scale(1.02,.68);pointer-events:none;z-index:-1}
+.globe-stage canvas {position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;touch-action:pan-y;cursor:grab;outline-offset:-3px}
+.globe-stage.is-dragging canvas {cursor:grabbing}
+.globe-stage.is-ready canvas {opacity:1}
+.globe-poster {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.globe-stage.is-ready .globe-poster {opacity:0;visibility:hidden}
+.globe-status {align-self:flex-end;margin-bottom:-23px;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 15px;border:1px solid #b8996269;border-radius:11px;background:#07101bd9;box-shadow:0 8px 22px #0004;font-size:12px;font-weight:700;color:#e9cf9e}
+.globe-status small {font-size:10px;font-weight:400;color:#adbdcc;display:block}
+.legend-dot {display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#ffe5a2;box-shadow:0 0 9px 3px #f4ba5b8c}
+.globe-bottom {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border:1px solid #a58a5549;background:linear-gradient(115deg,#11223ad4,#0a1322bc);border-radius:14px;margin-top:-15px;position:relative;z-index:2}
+.globe-help {display:grid;gap:2px;font-size:13px;line-height:1.3}
+.globe-help strong {color:#f1e0c3}
+.globe-help span {color:#a6b8c9;font-size:11px}
+.globe-controls {display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.globe-control {font-size:12px;font-weight:700;background:#0f1b2c;color:#e9cc97;border:1px solid #b48d505e;border-radius:9px;padding:9px 12px}
+.globe-control:hover,.globe-control.is-paused {background:#9e783d33;border-color:#d6b17a}
+.globe-disclaimer {text-align:right;color:#9eb0c4;font-size:11px;line-height:1.45;margin:9px 0 0}
+.geo-banner {position:relative;overflow:hidden;isolation:isolate;background:#060b15;padding:67px 0;border-top:1px solid #c0a26631}
+.geo-banner::before {content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#060b15 3%,#060b15e8 29%,#060b155c 55%,#060b1520),linear-gradient(0deg,#060b15bb,transparent 70%),url("assets/hero-night-2.webp") 70% 65%/cover no-repeat}
+.geo-banner-copy {max-width:620px}
+.geo-banner-copy h2 {font-size:clamp(28px,3.8vw,48px);font-style:italic;text-transform:none;margin-bottom:24px}
+.geo-banner .checklist {color:#d1dce8}
+.home-geography {padding:23px 0 21px;border-top:1px solid #b18f5130;border-bottom:1px solid #b18f5130}
+.home-network {display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.6fr);gap:20px;align-items:center}
+.network-intro {position:relative;z-index:2;max-width:480px;background:linear-gradient(130deg,#121f31ed,#0d1626e8 63%,#392c1c99);border:1px solid #caa86c61;border-radius:20px;padding:34px 32px;box-shadow:0 12px 35px #0005}
+.network-intro h2 {font-style:italic;font-size:clamp(33px,4.0vw,56px);text-transform:none;margin-bottom:16px;line-height:1.04}
+.network-intro p:not(.eyebrow) {color:#bfcbdc;max-width:320px}
+.home-globe-card {position:relative;min-width:0}
+.globe-stage--compact {height:clamp(375px,37vw,535px)}
+.home-globe-caption {display:flex;align-items:center;gap:8px;justify-content:center;color:#b9c9d8;font-size:11px;margin-top:-5px;padding-bottom:12px}
+.about-hero {min-height:clamp(520px,46vw,690px);position:relative;isolation:isolate;overflow:hidden;background:#050b14;display:flex;align-items:center}
+.about-hero-image {width:100%;height:100%;object-fit:cover;object-position:68% center;position:absolute;inset:0;z-index:-3}
+.about-hero::after {content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#060b14 0%,#060b14d9 22%,#060b1466 48%,transparent 67%),linear-gradient(0deg,#060c17 0%,transparent 29%)}
+.about-hero-content {padding:36px 0 90px}
+.about-hero .breadcrumbs {margin-bottom:35px}
+.about-hero h1 {font-style:italic;text-transform:uppercase;font-size:clamp(44px,5.35vw,77px);line-height:1.02;text-shadow:0 3px 18px #0008;max-width:730px}
+.about-hero p:not(.eyebrow) {max-width:455px;color:#d0dbe8;font-size:18px;margin:22px 0 26px}
+.about-strengths {background:#060c17;position:relative;z-index:2;padding-bottom:0}
+.strengths-panel {display:grid;grid-template-columns:repeat(3,1fr);margin-top:-46px;padding:24px 15px;background:linear-gradient(125deg,#1a2b3fef,#0c1726e8 65%,#31271ce8);border:1px solid #c3a26b66;border-radius:18px;box-shadow:0 13px 36px #0006;backdrop-filter:blur(14px)}
+.strengths-panel>div {padding:9px 32px}
+.strengths-panel>div+div {border-left:1px solid #bda06b44}
+.strengths-panel strong {display:block;font-size:clamp(20px,2.4vw,36px);color:#f3d3a0;letter-spacing:-.035em}
+.strengths-panel span {font-size:13px;color:#c7d4e5;display:block}
+.about-story-section {background:radial-gradient(ellipse at left bottom,#14253d,#07101c 75%)}
+.about-story {grid-template-columns:1.06fr .94fr;gap:45px}
+.about-story h2 {text-transform:none;font-style:italic;font-size:clamp(32px,3.8vw,55px)}
+.about-story .about-photo {aspect-ratio:16/10;object-fit:cover;object-position:75% center}
+@media(min-width:761px) and (max-width:1050px) {
+  .geo-shell {grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:8px}
+  .geo-intro h1 {font-size:clamp(40px,5.1vw,56px)}
+  .globe-stage {height:clamp(390px,53vw,570px)}
+  .globe-stage--compact {height:clamp(330px,44vw,450px)}
+  .globe-bottom {padding:10px;flex-wrap:wrap}
+  .globe-status {margin-bottom:-7px}
+}
+@media(max-width:1000px) {
+  .advantages {margin-top:-19px}
+  .advantage:not(:last-child) {border-color:#b08b5144}
+  .navigation {gap:17px}
+  .navigation a {font-size:13px}
+  .hero {min-height:590px}
+  .hero-content {padding:60px 0 80px}
+  .hero h1 .hero-wordmark {font-size:clamp(80px,11vw,110px)}
+  .hero h1 .hero-tagline,.hero h1 {font-size:clamp(36px,4.8vw,52px)}
+}
+@media(max-width:760px) {
+  .logo {font-size:35px;padding-right:20px}
+  .logo::after {width:31px;height:18px}
+  .navigation {background:#080f1b;border-color:#a6895c59}
+  .navigation a {font-size:16px}
+  .menu-toggle {border-color:#c4a57175}
+  .hero {padding-top:260px;min-height:auto;display:block}
+  .hero-art {inset:0 0 auto;height:345px;mask-image:linear-gradient(black 58%,transparent 100%)}
+  .hero-slide {object-position:67% center}
+  .hero-gradient {background:linear-gradient(0deg,#060c17 0%,#060c17 44%,transparent 81%),linear-gradient(90deg,#05091445,transparent 65%)}
+  .hero-content {padding:0 0 42px}
+  .hero h1 {max-width:none}
+  .hero h1 .hero-wordmark {font-size:clamp(68px,18vw,100px);margin:14px 0 10px}
+  .hero h1,.hero h1 .hero-tagline {font-size:clamp(25px,7vw,47px);letter-spacing:-.045em}
+  .hero h1 .hero-tagline,.hero h1 em {white-space:normal}
+  .hero-subtitle {font-size:16px;margin:20px 0 24px}
+  .hero-slider-controls {margin-top:16px}
+  .eyebrow,.eyebrow.dark {font-size:10px;letter-spacing:.13em}
+  .btn.gold {padding-inline:19px}
+  .advantages-wrap {padding-bottom:22px}
+  .advantages {margin-top:0;padding:12px 5px;border-radius:14px}
+  .advantage {font-size:11px}
+  .advantage:nth-child(even) {border-right:0}
+  .services,.detail-section,.info-section,.contacts-section,.about {padding-top:45px;padding-bottom:45px}
+  .geo-shell {grid-template-columns:1fr;padding-top:18px;padding-bottom:28px;gap:20px}
+  .geo-intro {padding:10px 0 0}
+  .geo-intro .breadcrumbs {margin-bottom:21px}
+  .geo-intro .eyebrow {margin-bottom:12px}
+  .geo-intro h1 {font-size:clamp(43px,11vw,66px);line-height:1.03}
+  .geo-lead {margin:18px 0 22px;font-size:16px}
+  .geo-metrics {max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 8px;gap:0;margin-top:24px}
+  .geo-metrics>div {display:block;text-align:center;padding:5px 7px}
+  .geo-metrics>div+div {border-top:0;border-left:1px solid #bda06b42}
+  .geo-metric-icon {display:block;margin:0 auto 5px;font-size:22px}
+  .geo-metrics strong {font-size:17px}
+  .geo-metrics small {font-size:10px;display:block;line-height:1.25}
+  .globe-stage {height:min(110vw,525px)}
+  .geo-globe-card {margin-inline:-6px}
+  .globe-status {align-self:flex-start;margin:0 0 -12px 6px;padding:8px 11px}
+  .globe-status small {display:none}
+  .globe-bottom {margin-top:-8px;flex-wrap:wrap;padding:12px;gap:9px}
+  .globe-help {width:100%}
+  .globe-controls {justify-content:flex-start}
+  .globe-disclaimer {text-align:left;margin-inline:6px;font-size:10px}
+  .geo-banner {padding:50px 0;min-height:370px}
+  .geo-banner::before {background:linear-gradient(90deg,#060b15db,#060b15a8 50%,#060b1555),linear-gradient(0deg,#060b15dd,transparent 80%),url("assets/hero-night-2.webp") 65% center/cover no-repeat}
+  .home-network {grid-template-columns:1fr;gap:0}
+  .network-intro {max-width:none;padding:26px;border-radius:16px}
+  .globe-stage--compact {height:min(99vw,450px)}
+  .home-geography {padding:21px 0 12px}
+  .home-globe-card {margin:0 -4px}
+  .about-hero {min-height:auto;padding-top:235px;display:block}
+  .about-hero-image {height:345px;object-position:73% center;mask-image:linear-gradient(black 58%,transparent 100%)}
+  .about-hero::after {background:linear-gradient(0deg,#060c17 0%,#060c17 40%,transparent 86%)}
+  .about-hero-content {padding:0 0 42px}
+  .about-hero .breadcrumbs {margin-bottom:18px}
+  .about-hero h1 {font-size:clamp(38px,10.2vw,58px)}
+  .about-hero p:not(.eyebrow) {font-size:16px;margin:17px 0 23px}
+  .strengths-panel {margin-top:0;padding:15px 7px}
+  .strengths-panel>div {padding:7px 8px;text-align:center}
+  .strengths-panel strong {font-size:clamp(15px,4.5vw,25px)}
+  .strengths-panel span {font-size:11px}
+  .about-story {grid-template-columns:1fr;gap:24px}
+  .value-grid {gap:12px}
+  .value-card {padding:17px 13px}
+  .value-card h3 {font-size:19px}
+  .value-card p {font-size:13px}
+}
+@media(max-width:365px) {
+  .hero {padding-top:225px}
+  .hero-art {height:310px}
+  .hero h1 .hero-wordmark {font-size:63px}
+  .geo-intro h1 {font-size:40px}
+  .geo-metrics small {font-size:9px}
+}
+/* Keep the header comfortable on small laptops and tablets. */
+@media(max-width:950px) {
+  .header-cta {display:none!important}
+  .header-inner {gap:12px}
+  .menu-toggle {display:grid;gap:5px;padding:11px;border:1px solid #c4a57175;border-radius:8px;color:white;background:transparent}
+  .menu-toggle span {display:block;width:22px;height:2px;background:currentColor;transition:transform .2s,opacity .2s}
+  .menu-toggle[aria-expanded=true] span:first-child {transform:translateY(7px) rotate(45deg)}
+  .menu-toggle[aria-expanded=true] span:nth-child(2) {opacity:0}
+  .menu-toggle[aria-expanded=true] span:last-child {transform:translateY(-7px) rotate(-45deg)}
+  .navigation {position:absolute;top:var(--header);left:0;right:0;max-height:calc(100dvh - var(--header));height:auto;overflow:auto;background:#080f1b;border-bottom:1px solid #a6895c59;padding:12px 18px 20px;flex-direction:column;align-items:stretch;gap:0;display:none}
+  .navigation.open {display:flex}
+  .navigation a {height:auto;padding:13px 10px;font-size:16px}
+  .navigation a::after {left:10px;right:auto;width:30px}
+  .navigation .mobile-request {display:flex;color:#f0c990}
+}
+.home-globe-caption .globe-control {margin-left:8px;padding:5px 10px;font-size:11px}
+@media(max-width:350px) {.home-globe-caption {flex-wrap:wrap}}
+/* Avoid clipping italic letter overhang on gradient text in Chromium. */
+.geo-intro h1 em,.about-hero h1 em,h2 em {background:none;-webkit-text-fill-color:currentColor;color:#e8bc78}
+/* Prioritize the globe above secondary metrics on small screens. */
+@media(max-width:760px) {
+  .geo-intro {display:contents}
+  .geo-copy {grid-row:1;padding-top:8px}
+  .geo-globe-card {grid-row:2}
+  .geo-metrics {grid-row:3;margin-top:0}
+  .geo-shell {gap:16px}
+  .geo-copy .geo-lead {margin:16px 0 20px}
+  .globe-stage {height:min(103vw,510px)}
+}
