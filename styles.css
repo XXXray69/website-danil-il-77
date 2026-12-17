@@ -401,15 +401,15 @@ textarea {resize:vertical}
 .flight-aircraft {
   position:absolute;top:0;left:0;display:block;width:clamp(280px,48vw,720px);
   max-width:none;height:auto;
-  transform:translate(-50%,-50%) rotate(var(--flight-tilt,-30deg));
+  transform:translate(-50%,-50%) rotate(var(--flight-tilt,-20deg)) scaleX(-1);
   filter:drop-shadow(0 10px 12px #06162d66);
   user-select:none;
 }
 @keyframes flight-across {
-  0% {transform:translate3d(108vw,-10vh,0);opacity:0}
+  0% {transform:translate3d(-8vw,110vh,0);opacity:0}
   12% {opacity:1}
   88% {opacity:1}
-  100% {transform:translate3d(-8vw,110vh,0);opacity:0}
+  100% {transform:translate3d(108vw,-10vh,0);opacity:0}
 }
 @keyframes flight-shade {
   0%,100% {opacity:0}

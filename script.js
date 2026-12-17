@@ -219,8 +219,8 @@ if (slider) {
     overlay.className = 'page-flight';
     overlay.setAttribute('aria-hidden', 'true');
     // Follow the diagonal with a moderate bank angle on narrow screens.
-    const bearing = Math.atan2(window.innerHeight, -window.innerWidth) * 180 / Math.PI;
-    const angle = Math.max(-42, Math.min(-12, bearing - 184));
+    const bearing = Math.atan2(-window.innerHeight, window.innerWidth) * 180 / Math.PI;
+    const angle = Math.max(-52, Math.min(0, bearing + 12));
     overlay.style.setProperty('--flight-tilt', angle + 'deg');
     overlay.innerHTML = '<div class="flight-position"><img class="flight-aircraft" src="assets/airplane-flight.webp" alt="" draggable="false"></div>';
     flight = overlay;
