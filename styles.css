@@ -737,3 +737,12 @@ input:focus,select:focus,textarea:focus {background:#15243a;border-color:#e3ba78
   .globe-bottom {padding:0;margin-top:-8px;align-self:flex-end}
   .globe-disclaimer {margin-top:11px}
 }
+
+/* Request form: route preferences and personal-data consent */
+.route-options {margin:0;padding:16px;border:1px solid #d5b77b66;border-radius:12px;background:#071a31a8}
+.route-options legend {padding:0 7px;color:#f0ce99;font-size:13px;font-weight:700}
+.quote-form .check-label {display:flex;align-items:flex-start;gap:11px;font-size:13px;line-height:1.55;font-weight:600;color:#f0f4fa}
+.quote-form .check-label input[type="checkbox"] {appearance:auto;flex:0 0 18px;width:18px;min-width:18px;height:18px;min-height:18px;margin:2px 0 0;accent-color:#e8bd7d;padding:0}
+.route-options .form-note {margin-top:10px}
+.consent-label {padding:14px;border:1px solid #d5b77b66;border-radius:10px;background:#071a31a8}
+.consent-label span {color:var(--gold)}
