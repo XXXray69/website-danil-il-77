@@ -82,7 +82,11 @@ if (requisitesButton) {
 const form = document.querySelector('#quote-form');
 if (form) {
   form.hidden = false;
-  const categories = { solid: 'Твердые и сборные грузы', liquid: 'Жидкие и опасные грузы', oversize: 'Негабаритные грузы' };
+  const categories = {
+    solid: 'Твердые и сборные грузы',
+    liquid: 'Жидкие и опасные грузы',
+    oversize: 'Негабаритные грузы'
+  };
   const category = new URLSearchParams(location.search).get('cargo');
   if (Object.hasOwn(categories, category)) document.querySelector('#cargo').value = categories[category];
 
@@ -90,45 +94,32 @@ if (form) {
   const preview = document.querySelector('#quote-preview');
   const status = document.querySelector('#copy-status');
   const phone = document.querySelector('#phone');
-  const contact = document.querySelector('#contact');
-  const validateContacts = () => {
-    const phoneDigits = phone.value.replace(/\D/g, '');
-    const hasPhone = phoneDigits.length >= 7;
-    const hasOther = contact.value.trim().length >= 3;
-    phone.setCustomValidity(phone.value.trim() && !hasPhone ? 'Введите корректный номер (не менее 7 цифр) или оставьте поле пустым и укажите другой контакт.' : '');
-    contact.setCustomValidity(!hasPhone && !hasOther ? 'Укажите телефон или другой способ связи.' : '');
-  };
-  phone.addEventListener('input', validateContacts);
-  contact.addEventListener('input', validateContacts);
+  // Never send personal information automatically; prepare a draft only.
+  phone.addEventListener('input', () => phone.setCustomValidity(''));
   form.addEventListener('submit', event => {
     event.preventDefault();
-    for (const id of ['from', 'to', 'phone', 'contact']) {
+    for (const id of ['from', 'to', 'phone']) {
       const field = document.querySelector('#' + id);
       field.value = field.value.trim();
     }
-    validateContacts();
+    phone.setCustomValidity(phone.value.replace(/\D/g, '').length < 7 ? 'Введите номер телефона (не менее 7 цифр).' : '');
     if (!form.reportValidity()) return;
     const data = new FormData(form);
     const get = key => String(data.get(key) || '').trim();
     const text = [
-      'Здравствуйте! Прошу рассчитать стоимость перевозки ИЛ-77.', '',
+      'Здравствуйте! Прошу рассчитать стоимость перевозки.',
+      '',
       'Откуда: ' + get('from'),
       'Куда: ' + get('to'),
-      'Пожелание по маршруту: ' + (get('avoid_restrictions') ? 'Объезд платных участков системы «Платон», дорог с весовыми и габаритными ограничениями. Требуется проверка логистом.' : 'Особые пожелания не указаны.'),
-      'Желаемая стоимость: ' + (get('price') ? get('price') + ' руб.' : 'Не указана'),
-      'Требуемая машина: ' + (get('vehicle') || 'Не указана'),
-      'Тип груза: ' + (get('cargo') || 'Не указан'),
-      'Описание груза: ' + (get('cargo_description') || 'Не указано'),
+      'Тип груза: ' + get('cargo'),
       'Вес, т: ' + (get('weight') || 'Не указан'),
       'Объем, м³: ' + (get('volume') || 'Не указан'),
-      'Телефон: ' + (get('phone') || 'Не указан'),
-      'Другой контакт: ' + (get('contact') || 'Не указан'),
-      'Комментарий: ' + (get('details') || 'Нет'),
-      'Согласие на обработку персональных данных: ' + get('personal_data_consent')
+      'Телефон: ' + get('phone'),
+      'Комментарий: ' + (get('details') || 'Нет')
     ].join('\n');
     preview.value = text;
     document.querySelector('#open-mail').href = 'mailto:info@il-77.ru?subject=' +
-      encodeURIComponent('Заявка на перевозку ИЛ-77') + '&body=' + encodeURIComponent(text);
+      encodeURIComponent('Запрос расчета перевозки ИЛ-77') + '&body=' + encodeURIComponent(text);
     status.textContent = '';
     dialog.showModal();
   });
