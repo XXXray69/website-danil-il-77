@@ -5,26 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#06162d">
 <meta name="description" content="Запрос расчета стоимости перевозки в компании ИЛ-77.">
-<title>Рассчитать стоимость | ИЛ-77</title>
+<title>Заявка на перевозку | ИЛ-77</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/airplane-flight.webp" as="image">
-<link rel="stylesheet" href="styles.css">
-<script src="script.js" defer></script>
+<link rel="stylesheet" href="styles.css?v=10">
+<script src="script.js?v=10" defer></script>
 </head>
-<body id="top" class=""><a href="#main" class="skip">Перейти к содержимому</a>
+<body id="top" class="request-page"><a href="#main" class="skip">Перейти к содержимому</a>
 <header class="header"><div class="container header-inner"><a class="brand" href="index.html" aria-label="ИЛ-77, главная"><span class="logo">ИЛ 77</span><span class="brand-label">ТРАНСПОРТ<br>И ЛОГИСТИКА</span></a><nav class="navigation" id="navigation" aria-label="Основная навигация"><a href="index.html">Главная</a><a href="services.html">Услуги</a><a href="geography.html">География</a><a href="about.html">О компании</a><a href="contacts.html">Контакты</a><a class="mobile-request" href="request.html">Рассчитать стоимость</a></nav><a class="btn gold header-cta" href="request.html" aria-label="Рассчитать стоимость перевозки">Рассчитать стоимость</a><button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Открыть меню"><span></span><span></span><span></span></button></div></header>
-<main id="main"><section class="page-head page-head--quote"><div class="container"><nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Расчет стоимости</span></nav><div class="page-heading"><h1>Рассчитать стоимость</h1><p>Оставьте данные о грузе и маршруте, чтобы запросить индивидуальный расчет.</p></div></div></section><section class="request"><div class="container request-grid"><div class="request-copy reveal"><h2>Расскажите<br>о своей перевозке</h2><p class="section-lead">Для расчета понадобятся города отправления и назначения, тип груза и контактный телефон. Если известны вес и объем, укажите их.</p><div class="request-contact"><p>Удобнее поговорить с логистом?</p><a class="phone-link" href="tel:+78005509290">8 800 550 92 90</a><a href="mailto:info@il-77.ru">info@il-77.ru</a></div><details class="faq"><summary>Как будет отправлена заявка?</summary><p>Сайт подготовит текст, который можно отправить через вашу почтовую программу или скопировать и отправить вручную.</p></details></div><form id="quote-form" class="quote-form" hidden>
-        <h3>Запросить расчет</h3>
-        <div class="form-row"><label for="from">Откуда <span>*</span><input id="from" name="from" required maxlength="120" placeholder="Город отправления" autocomplete="off"></label><label for="to">Куда <span>*</span><input id="to" name="to" required maxlength="120" placeholder="Город назначения" autocomplete="off"></label></div>
-        <label for="cargo">Тип груза <span>*</span><select id="cargo" name="cargo" required><option value="" selected disabled>Выберите тип груза</option><option>Твердые и сборные грузы</option><option>Жидкие и опасные грузы</option><option>Негабаритные грузы</option><option>Другой груз</option></select></label>
-        <div class="form-row"><label for="weight">Вес, т<input id="weight" name="weight" type="number" min="0.01" step="any" placeholder="Например, 5" inputmode="decimal"></label><label for="volume">Объем, м³<input id="volume" name="volume" type="number" min="0.01" step="any" placeholder="Например, 20" inputmode="decimal"></label></div>
-        <label for="phone">Ваш телефон <span>*</span><input id="phone" name="phone" type="tel" required minlength="7" maxlength="32" placeholder="+7 (___) ___-__-__" autocomplete="tel"></label>
-        <label for="details">Комментарий<textarea id="details" name="details" rows="2" maxlength="700" placeholder="Особенности груза, сроки и другие детали"></textarea></label>
-        <button class="btn gold submit" type="submit">Подготовить заявку </button>
-        <p class="form-note">Заявка будет подготовлена для отправки на info@il-77.ru через вашу почтовую программу. Сайт не хранит данные формы.</p>
-        
-        
-      </form><noscript><div class="quote-form"><h3>Запросить расчет</h3><p>Для подготовки заявки включите JavaScript или напишите напрямую на <a href="mailto:info@il-77.ru">info@il-77.ru</a>.</p></div></noscript></div></section><dialog id="quote-dialog" class="dialog" aria-labelledby="quote-title"><div class="dialog-inner"><button class="dialog-close" type="button" aria-label="Закрыть">×</button><h2 id="quote-title">Заявка подготовлена</h2><p>Проверьте данные и отправьте письмо на info@il-77.ru. Если почтовая программа не открывается, скопируйте текст и отправьте вручную.</p><textarea id="quote-preview" rows="8" readonly aria-label="Текст заявки"></textarea><div class="dialog-actions"><a id="open-mail" class="btn gold" href="mailto:info@il-77.ru">Открыть почту</a><button id="copy-quote" class="btn outline" type="button">Копировать</button></div><p id="copy-status" role="status" aria-live="polite"></p></div></dialog></main>
+<main id="main"><section class="page-head page-head--quote"><span class="photo-brand" aria-hidden="true">ИЛ 77</span><div class="container"><nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Оформление заявки</span></nav><div class="page-heading"><h1>Заявка на перевозку</h1><p>Укажите маршрут, нужный транспорт и предложите свою стоимость доставки.</p></div></div></section><section class="request"><div class="container request-grid">
+  <aside class="request-copy" aria-label="Оформление заявки">
+    <p class="eyebrow">Империя Логистики 77</p>
+    <h2>Оформление<br>перевозки</h2>
+    <p class="section-lead">Заполните заявку в три шага. Логист уточнит условия и проверит возможность перевозки.</p>
+    <nav class="quote-steps" aria-label="Разделы заявки">
+      <a href="#route-step" class="is-current" aria-current="step"><span>01</span><div><strong>Маршрут и стоимость</strong><small>Пункты отправления и назначения</small></div></a>
+      <a href="#cargo-step"><span>02</span><div><strong>Транспорт и груз</strong><small>Тип машины, груз и параметры</small></div></a>
+      <a href="#contact-step"><span>03</span><div><strong>Контакты</strong><small>Связь и согласие</small></div></a>
+    </nav>
+    <div class="request-contact"><p>Удобнее поговорить с логистом?</p><a class="phone-link" href="tel:+78005509290">8 800 550 92 90</a><a href="mailto:info@il-77.ru">info@il-77.ru</a></div>
+  </aside>
+  <form id="quote-form" class="quote-form quote-scroll-form" hidden novalidate>
+    <section id="route-step" class="quote-step" aria-labelledby="route-title">
+      <div class="quote-step-heading"><span class="quote-step-num">01</span><div><h3 id="route-title">Маршрут и стоимость</h3><p>Откуда забрать груз и куда доставить.</p></div></div>
+      <div class="route-fields">
+        <label for="from">Откуда <span>*</span><input id="from" name="from" required maxlength="120" placeholder="Город или адрес погрузки" autocomplete="off"></label>
+        <label for="to">Куда <span>*</span><input id="to" name="to" required maxlength="120" placeholder="Город или адрес выгрузки" autocomplete="off"></label>
+      </div>
+      <fieldset class="route-options"><legend>Параметры маршрута</legend>
+        <label for="route-mode">Предпочтительный маршрут
+          <select id="route-mode" name="route_mode">
+            <option>Оптимальный маршрут для грузового транспорта</option>
+            <option>По разрешённым объездным дорогам</option>
+            <option>Минимум платных дорог, если разрешено</option>
+          </select>
+        </label>
+        <div class="route-explain"><strong>Учитываем параметры транспорта</strong><p>Логист проверит допустимые массу и габариты, дорожные ограничения и обязательные платежи, включая «Платон», когда он применяется. Маршрут согласовывается с клиентом.</p></div>
+        <p class="form-note">На сайте пока собираются пожелания к маршруту. Автоматическое построение по дорожной сети не подключено.</p>
+      </fieldset>
+      <label for="price">Ваша стоимость перевозки, ₽ <span class="optional">необязательно</span><input id="price" name="price" type="number" min="1" step="any" inputmode="decimal" placeholder="Например, 85 000"></label>
+      <p class="form-note">Укажите сумму, на которую рассчитываете. Итоговые условия согласует логист.</p>
+      <button class="btn outline quote-next" type="button" data-next="cargo-step">Далее: транспорт и груз <span aria-hidden="true">↓</span></button>
+    </section>
+    <section id="cargo-step" class="quote-step" aria-labelledby="cargo-title">
+      <div class="quote-step-heading"><span class="quote-step-num">02</span><div><h3 id="cargo-title">Транспорт и груз</h3><p>Подберём машину под вашу задачу.</p></div></div>
+      <label for="vehicle">Какая машина нужна? <span>*</span>
+        <select id="vehicle" name="vehicle" required>
+          <option value="" selected disabled>Выберите тип машины</option>
+          <option>Тент / еврофура</option><option>Рефрижератор</option><option>Изотермический фургон</option><option>Бортовая машина</option><option>Газель / малотоннажная</option><option>Трал / низкорамная платформа</option><option>Цистерна</option><option>Контейнеровоз</option><option>Самосвал</option><option>Другая машина</option><option>Нужна помощь с выбором</option>
+        </select>
+      </label>
+      <label for="cargo">Какой груз нужно перевезти? <span>*</span>
+        <input id="cargo" name="cargo" list="cargo-types" required maxlength="160" placeholder="Например, стройматериалы, оборудование" autocomplete="off">
+        <datalist id="cargo-types"><option value="Твердые и сборные грузы"><option value="Жидкие и опасные грузы"><option value="Негабаритные грузы"><option value="Продукты питания"><option value="Промышленное оборудование"></datalist>
+      </label>
+      <div class="form-row">
+        <label for="weight">Вес груза, т <span class="optional">необязательно</span><input id="weight" name="weight" type="number" min="0.001" step="any" inputmode="decimal" placeholder="Например, 5"></label>
+        <label for="volume">Объём, м³ <span class="optional">необязательно</span><input id="volume" name="volume" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Например, 20"></label>
+      </div>
+      <label for="details">Комментарий <span class="optional">необязательно</span><textarea id="details" name="details" rows="3" maxlength="700" placeholder="Габариты, сроки, особенности груза или машины"></textarea></label>
+      <button class="btn outline quote-next" type="button" data-next="contact-step">Далее: контакты <span aria-hidden="true">↓</span></button>
+    </section>
+    <section id="contact-step" class="quote-step" aria-labelledby="contact-title">
+      <div class="quote-step-heading"><span class="quote-step-num">03</span><div><h3 id="contact-title">Контакты для связи</h3><p>Оставьте любой удобный способ связи.</p></div></div>
+      <label for="contact-method">Как с вами связаться?
+        <select id="contact-method" name="contact_method"><option value="Телефон">Телефон</option><option value="MAX">MAX</option><option value="Telegram">Telegram</option><option value="WhatsApp">WhatsApp</option><option value="Email">Электронная почта</option><option value="Другой контакт">Другой контакт</option></select>
+      </label>
+      <label for="contact" id="contact-label"><span id="contact-title-text">Номер телефона</span> <span>*</span><input id="contact" name="contact" required maxlength="160" placeholder="+7 (___) ___-__-__" type="tel" autocomplete="tel"></label>
+      <label class="check-label consent-label"><input id="personal-data-consent" name="personal_data_consent" type="checkbox" value="Согласие предоставлено" required><span class="consent-text">Я даю согласие ООО «Империя Логистики 77» на обработку указанных мной персональных данных для рассмотрения заявки и связи со мной. <span>*</span></span></label>
+      <div class="quote-form-actions"><button class="btn gold submit" type="submit">Подготовить заявку</button><p class="form-note">Пока заявка не отправляется автоматически. Проверьте текст и отправьте его через почту или скопируйте.</p></div>
+    </section>
+  </form>
+  <noscript><div class="quote-form"><h3>Оформить заявку</h3><p>Для подготовки заявки включите JavaScript или напишите на <a href="mailto:info@il-77.ru">info@il-77.ru</a>.</p></div></noscript>
+</div></section><dialog id="quote-dialog" class="dialog" aria-labelledby="quote-title"><div class="dialog-inner"><button class="dialog-close" type="button" aria-label="Закрыть">×</button><h2 id="quote-title">Заявка подготовлена</h2><p>Проверьте данные и отправьте письмо на info@il-77.ru. Если почтовая программа не открывается, скопируйте текст и отправьте вручную.</p><textarea id="quote-preview" rows="8" readonly aria-label="Текст заявки"></textarea><div class="dialog-actions"><a id="open-mail" class="btn gold" href="mailto:info@il-77.ru">Открыть почту</a><button id="copy-quote" class="btn outline" type="button">Копировать</button></div><p id="copy-status" role="status" aria-live="polite"></p></div></dialog></main>
 <footer class="footer"><div class="container footer-grid">
  <div><a class="brand" href="index.html" aria-label="ИЛ-77, главная"><span class="logo">ИЛ 77</span><span class="brand-label">ТРАНСПОРТ<br>И ЛОГИСТИКА</span></a><p class="slogan">Масштаб империи.<br>Надежность доставки!</p></div>
  <div><h2>Разделы сайта</h2><nav aria-label="Навигация в подвале" class="footer-links"><a href="services.html">Услуги</a><a href="geography.html">География перевозок</a><a href="about.html">О компании</a><a href="request.html">Рассчитать перевозку</a></nav></div>

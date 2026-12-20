@@ -82,44 +82,114 @@ if (requisitesButton) {
 const form = document.querySelector('#quote-form');
 if (form) {
   form.hidden = false;
-  const categories = {
-    solid: 'Твердые и сборные грузы',
-    liquid: 'Жидкие и опасные грузы',
-    oversize: 'Негабаритные грузы'
-  };
+  const categories = { solid: 'Твердые и сборные грузы', liquid: 'Жидкие и опасные грузы', oversize: 'Негабаритные грузы' };
   const category = new URLSearchParams(location.search).get('cargo');
   if (Object.hasOwn(categories, category)) document.querySelector('#cargo').value = categories[category];
 
   const dialog = document.querySelector('#quote-dialog');
   const preview = document.querySelector('#quote-preview');
   const status = document.querySelector('#copy-status');
-  const phone = document.querySelector('#phone');
-  // Never send personal information automatically; prepare a draft only.
-  phone.addEventListener('input', () => phone.setCustomValidity(''));
+  const method = document.querySelector('#contact-method');
+  const contact = document.querySelector('#contact');
+  const contactTitle = document.querySelector('#contact-title-text');
+  const sections = [...form.querySelectorAll('.quote-step')];
+  const stepLinks = [...document.querySelectorAll('.quote-steps a')];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fields = [...form.querySelectorAll('input, select, textarea')];
+
+  function setStep(id) {
+    stepLinks.forEach(link => {
+      const current = link.hash === '#' + id;
+      link.classList.toggle('is-current', current);
+      if (current) link.setAttribute('aria-current', 'step');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  function scrollStep(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({behavior: reducedMotion ? 'instant' : 'smooth', block: 'start'});
+    setStep(id);
+  }
+  function currentStep() {
+    const threshold = window.innerHeight * .42;
+    const shown = [...sections].reverse().find(el => el.getBoundingClientRect().top <= threshold) || sections[0];
+    setStep(shown.id);
+  }
+  window.addEventListener('scroll', currentStep, {passive: true});
+  window.addEventListener('resize', currentStep);
+  currentStep();
+
+  function contactMode() {
+    const isPhone = method.value === 'Телефон';
+    const isEmail = method.value === 'Email';
+    contact.type = isPhone ? 'tel' : isEmail ? 'email' : 'text';
+    contact.autocomplete = isPhone ? 'tel' : isEmail ? 'email' : 'off';
+    contactTitle.textContent = isPhone ? 'Номер телефона' : isEmail ? 'Электронная почта' : 'Контакт для связи';
+    contact.placeholder = isPhone ? '+7 (___) ___-__-__' : isEmail ? 'name@example.com' : 'Номер, имя пользователя или ссылка';
+    contact.setCustomValidity('');
+  }
+  function validateField(field) {
+    field.setCustomValidity('');
+    if (['from','to','cargo','contact'].includes(field.id)) field.value = field.value.trim();
+    if (field === contact) {
+      const value = contact.value;
+      if (value && method.value === 'Телефон' && value.replace(/\D/g, '').length < 7)
+        field.setCustomValidity('Введите номер телефона (не менее 7 цифр).');
+      else if (value && method.value !== 'Телефон' && method.value !== 'Email' && value.length < 3)
+        field.setCustomValidity('Укажите контакт для связи.');
+    }
+    return field.checkValidity();
+  }
+  function validate(fieldsToCheck) {
+    let invalid = null;
+    fieldsToCheck.forEach(field => { if (!validateField(field) && !invalid) invalid = field; });
+    if (invalid) {
+      const section = invalid.closest('.quote-step');
+      if (section) setStep(section.id);
+      invalid.focus({preventScroll:true});
+      invalid.scrollIntoView({behavior: 'instant', block:'center'});
+      invalid.reportValidity();
+      return false;
+    }
+    return true;
+  }
+  method.addEventListener('change', contactMode);
+  contactMode();
+  fields.forEach(field => field.addEventListener('input', () => field.setCustomValidity('')));
+  stepLinks.forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    scrollStep(link.hash.slice(1));
+  }));
+  form.querySelectorAll('[data-next]').forEach(button => button.addEventListener('click', () => {
+    const step = button.closest('.quote-step');
+    if (validate([...step.querySelectorAll('input,select,textarea')])) scrollStep(button.dataset.next);
+  }));
+
   form.addEventListener('submit', event => {
     event.preventDefault();
-    for (const id of ['from', 'to', 'phone']) {
-      const field = document.querySelector('#' + id);
-      field.value = field.value.trim();
-    }
-    phone.setCustomValidity(phone.value.replace(/\D/g, '').length < 7 ? 'Введите номер телефона (не менее 7 цифр).' : '');
-    if (!form.reportValidity()) return;
-    const data = new FormData(form);
-    const get = key => String(data.get(key) || '').trim();
+    if (!validate(fields)) return;
+    const data = Object.fromEntries(new FormData(form));
+    const get = key => String(data[key] || '').trim();
     const text = [
-      'Здравствуйте! Прошу рассчитать стоимость перевозки.',
-      '',
+      'Здравствуйте! Заявка на перевозку ИЛ-77.', '',
       'Откуда: ' + get('from'),
       'Куда: ' + get('to'),
-      'Тип груза: ' + get('cargo'),
+      'Предпочтительный маршрут: ' + get('route_mode'),
+      'Маршрут требует проверки логистом по допустимой массе, габаритам, ограничениям и обязательным платежам.',
+      'Предложенная стоимость: ' + (get('price') ? get('price') + ' руб.' : 'Не указана'),
+      'Требуемая машина: ' + get('vehicle'),
+      'Груз: ' + get('cargo'),
       'Вес, т: ' + (get('weight') || 'Не указан'),
-      'Объем, м³: ' + (get('volume') || 'Не указан'),
-      'Телефон: ' + get('phone'),
-      'Комментарий: ' + (get('details') || 'Нет')
+      'Объём, м³: ' + (get('volume') || 'Не указан'),
+      'Комментарий: ' + (get('details') || 'Нет'),
+      'Способ связи: ' + get('contact_method'),
+      'Контакт: ' + get('contact'),
+      'Согласие на обработку персональных данных: ' + get('personal_data_consent')
     ].join('\n');
     preview.value = text;
     document.querySelector('#open-mail').href = 'mailto:info@il-77.ru?subject=' +
-      encodeURIComponent('Запрос расчета перевозки ИЛ-77') + '&body=' + encodeURIComponent(text);
+      encodeURIComponent('Заявка на перевозку ИЛ-77') + '&body=' + encodeURIComponent(text);
     status.textContent = '';
     dialog.showModal();
   });
