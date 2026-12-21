@@ -166,32 +166,90 @@ if (form) {
     if (validate([...step.querySelectorAll('input,select,textarea')])) scrollStep(button.dataset.next);
   }));
 
-  form.addEventListener('submit', event => {
+  // Test destination: change this single setting when the real inbox is ready.
+  const QUOTE_RECIPIENT = 'pacanpacanskey@gmail.com';
+  const QUOTE_ENDPOINT = 'https://formsubmit.co/ajax/' + QUOTE_RECIPIENT;
+  const subject = 'ИЛ-77: новая тестовая заявка на перевозку';
+  const submitButton = document.querySelector('#submit-quote');
+  const dialogTitle = document.querySelector('#quote-title');
+  const sendStatus = document.querySelector('#quote-send-status');
+  const retryButton = document.querySelector('#retry-quote');
+  let sending = false;
+
+  function setSendStatus(title, message, state, retry = false) {
+    dialogTitle.textContent = title;
+    sendStatus.textContent = message;
+    sendStatus.dataset.state = state;
+    retryButton.hidden = !retry;
+  }
+
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!validate(fields)) return;
+    if (sending || !validate(fields)) return;
     const data = Object.fromEntries(new FormData(form));
     const get = key => String(data[key] || '').trim();
-    const text = [
-      'Здравствуйте! Заявка на перевозку ИЛ-77.', '',
-      'Откуда: ' + get('from'),
-      'Куда: ' + get('to'),
-      'Предпочтительный маршрут: ' + get('route_mode'),
-      'Маршрут требует проверки логистом по допустимой массе, габаритам, ограничениям и обязательным платежам.',
-      'Предложенная стоимость: ' + (get('price') ? get('price') + ' руб.' : 'Не указана'),
-      'Требуемая машина: ' + get('vehicle'),
-      'Груз: ' + get('cargo'),
-      'Вес, т: ' + (get('weight') || 'Не указан'),
-      'Объём, м³: ' + (get('volume') || 'Не указан'),
-      'Комментарий: ' + (get('details') || 'Нет'),
-      'Способ связи: ' + get('contact_method'),
-      'Контакт: ' + get('contact'),
-      'Согласие на обработку персональных данных: ' + get('personal_data_consent')
-    ].join('\n');
-    preview.value = text;
-    document.querySelector('#open-mail').href = 'mailto:info@il-77.ru?subject=' +
-      encodeURIComponent('Заявка на перевозку ИЛ-77') + '&body=' + encodeURIComponent(text);
+    const application = {
+      'Откуда': get('from'),
+      'Куда': get('to'),
+      'Предпочтительный маршрут': get('route_mode'),
+      'Предложенная стоимость': get('price') ? get('price') + ' руб.' : 'Не указана',
+      'Требуемая машина': get('vehicle'),
+      'Груз': get('cargo'),
+      'Вес, т': get('weight') || 'Не указан',
+      'Объём, м³': get('volume') || 'Не указан',
+      'Комментарий': get('details') || 'Нет',
+      'Способ связи': get('contact_method'),
+      'Контакт': get('contact'),
+      'Согласие': get('personal_data_consent'),
+      'Примечание': 'Тестовая заявка. Маршрут требует проверки логистом.'
+    };
+    preview.value = 'Тестовая заявка на перевозку ИЛ-77.\n\n' +
+      Object.entries(application).map(([label, value]) => label + ': ' + value).join('\n');
     status.textContent = '';
-    dialog.showModal();
+    sending = true;
+    form.setAttribute('aria-busy', 'true');
+    submitButton.disabled = true;
+    submitButton.textContent = 'Отправляем…';
+    setSendStatus('Отправляем заявку…', 'Пожалуйста, подождите. Не закрывайте страницу.', 'pending');
+    if (!dialog.open) dialog.showModal();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+
+    try {
+      const response = await fetch(QUOTE_ENDPOINT, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify({
+          _subject: subject,
+          _template: 'table',
+          ...application
+        }),
+        signal: controller.signal
+      });
+      const result = await response.json();
+      const success = result.success === true || result.success === 'true';
+      const activation = /\b(activat(?:e|ed|ion)|confirm(?:ed|ation)?)\b/i.test(String(result.message || ''));
+      if (response.ok && activation) {
+        setSendStatus('Требуется подтверждение почты', 'Первый тест: получателю нужно открыть письмо от FormSubmit и подтвердить адрес. После подтверждения проверьте входящие и папку «Спам».', 'pending');
+      } else if (response.ok && success) {
+        setSendStatus('Заявка принята сервисом', 'Сервис FormSubmit принял заявку для отправки на почту. В тестовом режиме проверьте входящие и папку «Спам»; при первом запуске потребуется подтверждение адреса.', 'success');
+      } else {
+        setSendStatus('Не удалось отправить заявку', 'Сервис не подтвердил приём заявки. Данные сохранены в форме. Повторите попытку или скопируйте заявку.', 'error', true);
+      }
+    } catch (error) {
+      setSendStatus('Отправка не подтверждена', 'Нет подтверждения от сервиса. Проверьте интернет и при необходимости повторите отправку. Данные не потеряны. Если письмо уже поступило, повторять не нужно.', 'error', true);
+    } finally {
+      clearTimeout(timeout);
+      sending = false;
+      form.removeAttribute('aria-busy');
+      submitButton.disabled = false;
+      submitButton.textContent = 'Отправить заявку';
+    }
+  });
+  retryButton.addEventListener('click', () => {
+    if (sending) return;
+    dialog.close();
+    form.requestSubmit();
   });
   dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
