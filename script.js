@@ -164,14 +164,23 @@ if (form) {
     if (validate([...step.querySelectorAll('input,select,textarea')])) scrollStep(button.dataset.next);
   }));
 
-  // Test destination: change this single setting when the real inbox is ready.
   const QUOTE_RECIPIENT = 'pacanpacanskey@gmail.com';
   const QUOTE_ENDPOINT = 'https://formsubmit.co/ajax/' + QUOTE_RECIPIENT;
-  const subject = 'ИЛ-77: новая тестовая заявка на перевозку';
+  const subject = 'ИЛ-77: заявка на перевозку';
   const submitButton = document.querySelector('#submit-quote');
   const sendStatus = document.querySelector('#quote-send-status');
-  const failureMessage = 'Не удалось подтвердить отправку. Пожалуйста, свяжитесь с логистом по телефону 8 800 550 92 90.';
+  const unconfirmed = 'Подтверждение не получено. Уточните статус заявки по телефону 8 800 550 92 90.';
   let sending = false;
+  let submitted = false;
+
+  // A new edit after a successful submission starts a new request.
+  form.addEventListener('input', () => {
+    if (sending) return;
+    submitted = false;
+    submitButton.disabled = false;
+    submitButton.textContent = 'Отправить заявку';
+    setSendStatus('', '');
+  });
 
   function setSendStatus(message, state) {
     sendStatus.textContent = message;
@@ -181,7 +190,7 @@ if (form) {
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (sending || !validate(fields)) return;
+    if (sending || submitted || !validate(fields)) return;
     const data = Object.fromEntries(new FormData(form));
     const get = key => String(data[key] || '').trim();
     const application = {
@@ -196,20 +205,28 @@ if (form) {
       'Комментарий': get('details') || 'Нет',
       'Способ связи': get('contact_method'),
       'Контакт': get('contact'),
-      'Согласие': get('personal_data_consent'),
-      'Примечание': 'Тестовая заявка. Маршрут требует проверки логистом.'
+      'Согласие': get('personal_data_consent')
     };
     if (!['https:', 'http:'].includes(location.protocol)) {
       setSendStatus('Для отправки откройте форму на сайте компании.', 'error');
       return;
     }
+    if (navigator.onLine === false) {
+      setSendStatus('Проверьте подключение к интернету и попробуйте ещё раз.', 'error');
+      return;
+    }
+
     sending = true;
-    form.setAttribute('aria-busy', 'true');
+    const snapshot = JSON.stringify(data);
     submitButton.disabled = true;
-    submitButton.textContent = 'Отправляем…';
-    setSendStatus('Пожалуйста, не закрывайте страницу.', 'pending');
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 60000);
+    submitButton.textContent = 'Отправляем заявку…';
+    setSendStatus('', 'pending');
+    const pendingNote = setTimeout(() => {
+      setSendStatus('Можно продолжить просмотр сайта. Повторно отправлять заявку не нужно.', 'pending');
+    }, 2500);
+    const slowNote = setTimeout(() => {
+      setSendStatus('Отправка ещё идёт. Если груз нужно забрать срочно, позвоните нам по номеру 8 800 550 92 90.', 'pending');
+    }, 20000);
 
     try {
       const response = await fetch(QUOTE_ENDPOINT, {
@@ -222,26 +239,32 @@ if (form) {
           _template: 'table',
           ...application
         }),
-        signal: controller.signal
+        keepalive: true
       });
       const result = await response.json().catch(() => null);
       const success = result?.success === true || result?.success === 'true';
       const message = String(result?.message || '');
       const activation = /\b(?:activation (?:email|link|message|required)|(?:activate|confirm) (?:your|the|this) (?:form|e-?mail|address)|not (?:yet )?activated|needs? (?:to be )?activat(?:ed|ion)|confirmation (?:email|link))\b/i.test(message);
       if (response.ok && success && !activation) {
+        submitted = snapshot === JSON.stringify(Object.fromEntries(new FormData(form)));
         setSendStatus('', 'success');
         dialog.showModal();
+      } else if (response.status === 429) {
+        setSendStatus('Попробуйте отправить заявку через несколько минут.', 'error');
+      } else if (activation || result?.success === false || result?.success === 'false') {
+        setSendStatus('Заявка не принята. Попробуйте позже или позвоните нам по номеру 8 800 550 92 90.', 'error');
       } else {
-        setSendStatus(failureMessage, 'error');
+        setSendStatus(unconfirmed, 'error');
       }
     } catch {
-      setSendStatus(failureMessage, 'error');
+      // A lost response does not imply a failed delivery. Never automatically repeat a POST.
+      setSendStatus(unconfirmed, 'error');
     } finally {
-      clearTimeout(timeout);
+      clearTimeout(pendingNote);
+      clearTimeout(slowNote);
       sending = false;
-      form.removeAttribute('aria-busy');
-      submitButton.disabled = false;
-      submitButton.textContent = 'Отправить заявку';
+      submitButton.disabled = submitted;
+      submitButton.textContent = submitted ? 'Заявка отправлена' : 'Отправить заявку';
     }
   });
   dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
