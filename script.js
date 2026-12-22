@@ -87,8 +87,6 @@ if (form) {
   if (Object.hasOwn(categories, category)) document.querySelector('#cargo').value = categories[category];
 
   const dialog = document.querySelector('#quote-dialog');
-  const preview = document.querySelector('#quote-preview');
-  const status = document.querySelector('#copy-status');
   const method = document.querySelector('#contact-method');
   const contact = document.querySelector('#contact');
   const contactTitle = document.querySelector('#contact-title-text');
@@ -171,40 +169,14 @@ if (form) {
   const QUOTE_ENDPOINT = 'https://formsubmit.co/ajax/' + QUOTE_RECIPIENT;
   const subject = 'ИЛ-77: новая тестовая заявка на перевозку';
   const submitButton = document.querySelector('#submit-quote');
-  const dialogTitle = document.querySelector('#quote-title');
   const sendStatus = document.querySelector('#quote-send-status');
-  const retryButton = document.querySelector('#retry-quote');
-  const mailLink = document.createElement('a');
-  mailLink.className = 'btn outline';
-  mailLink.textContent = 'Открыть в почте';
-  mailLink.hidden = true;
-  document.querySelector('#copy-quote').after(mailLink);
-  const mailHint = document.createElement('p');
-  mailHint.className = 'form-note';
-  mailHint.hidden = true;
-  mailHint.textContent = 'Кнопка «Открыть в почте» создаст черновик. Проверьте текст и отправьте письмо вручную. Если почта не открылась, скопируйте заявку и пришлите её на ' + QUOTE_RECIPIENT + '.';
-  mailLink.parentNode.after(mailHint);
-  const isWebPage = ['https:', 'http:'].includes(location.protocol);
-  if (!isWebPage) {
-    const notice = form.querySelector('.quote-test-notice');
-    notice.querySelector('strong').textContent = 'Предпросмотр без отправки';
-    notice.querySelector('p').textContent = 'Для отправки откройте сайт через HTTP или HTTPS. При открытии файла с диска можно только скопировать заявку.';
-    submitButton.textContent = 'Показать заявку';
-  }
+  const failureMessage = 'Не удалось подтвердить отправку. Пожалуйста, свяжитесь с логистом по телефону 8 800 550 92 90.';
   let sending = false;
 
-  function setSendStatus(title, message, state, retry = false) {
-    dialogTitle.textContent = title;
+  function setSendStatus(message, state) {
     sendStatus.textContent = message;
     sendStatus.dataset.state = state;
-    retryButton.hidden = !retry;
-    mailHint.hidden = mailLink.hidden = state !== 'error';
-    if (!mailLink.hidden) {
-      mailLink.href = 'mailto:' + QUOTE_RECIPIENT + '?subject=' + encodeURIComponent(subject) +
-        '&body=' + encodeURIComponent(preview.value.replace(/\n/g, '\r\n'));
-    } else {
-      mailLink.removeAttribute('href');
-    }
+    sendStatus.hidden = !message;
   }
 
   form.addEventListener('submit', async event => {
@@ -227,22 +199,17 @@ if (form) {
       'Согласие': get('personal_data_consent'),
       'Примечание': 'Тестовая заявка. Маршрут требует проверки логистом.'
     };
-    preview.value = 'Тестовая заявка на перевозку ИЛ-77.\n\n' +
-      Object.entries(application).map(([label, value]) => label + ': ' + value).join('\n');
-    status.textContent = '';
-    if (!isWebPage) {
-      setSendStatus('Заявка не отправлена', 'Страница открыта с диска. Откройте сайт через веб-сервер или скопируйте заявку.', 'error');
-      if (!dialog.open) dialog.showModal();
+    if (!['https:', 'http:'].includes(location.protocol)) {
+      setSendStatus('Для отправки откройте форму на сайте компании.', 'error');
       return;
     }
     sending = true;
     form.setAttribute('aria-busy', 'true');
     submitButton.disabled = true;
     submitButton.textContent = 'Отправляем…';
-    setSendStatus('Отправляем заявку…', 'Пожалуйста, подождите. Не закрывайте страницу.', 'pending');
-    if (!dialog.open) dialog.showModal();
+    setSendStatus('Пожалуйста, не закрывайте страницу.', 'pending');
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000);
+    const timeout = setTimeout(() => controller.abort(), 60000);
 
     try {
       const response = await fetch(QUOTE_ENDPOINT, {
@@ -261,19 +228,14 @@ if (form) {
       const success = result?.success === true || result?.success === 'true';
       const message = String(result?.message || '');
       const activation = /\b(?:activation (?:email|link|message|required)|(?:activate|confirm) (?:your|the|this) (?:form|e-?mail|address)|not (?:yet )?activated|needs? (?:to be )?activat(?:ed|ion)|confirmation (?:email|link))\b/i.test(message);
-      if (activation) {
-        setSendStatus('Форма ожидает активации', 'Владельцу сайта нужно один раз нажать Activate Form в письме от FormSubmit. Проверьте также папку «Спам». Отправителю заявки ничего подтверждать не нужно.', 'pending');
-      } else if (response.ok && success) {
-        setSendStatus('Заявка принята сервисом', 'FormSubmit принял заявку для отправки на почту. Доставка в ящик пока не подтверждена.', 'success');
-      } else if (response.status === 429) {
-        setSendStatus('Слишком много попыток', 'Подождите несколько минут и попробуйте снова. Данные остались в форме.', 'error', true);
+      if (response.ok && success && !activation) {
+        setSendStatus('', 'success');
+        dialog.showModal();
       } else {
-        const reason = response.ok ? 'Сервис не подтвердил приём заявки.' : `Ответ FormSubmit — HTTP ${response.status}.`;
-        setSendStatus('Отправка не подтверждена', reason + ' Данные остались в форме. Можно скопировать заявку или повторить отправку.', 'error', true);
+        setSendStatus(failureMessage, 'error');
       }
-    } catch (error) {
-      const reason = controller.signal.aborted ? 'FormSubmit не ответил за 30 секунд.' : 'Не удалось получить ответ от FormSubmit.';
-      setSendStatus('Отправка не подтверждена', reason + ' Данные остались в форме. Повторная отправка может создать копию заявки.', 'error', true);
+    } catch {
+      setSendStatus(failureMessage, 'error');
     } finally {
       clearTimeout(timeout);
       sending = false;
@@ -282,14 +244,9 @@ if (form) {
       submitButton.textContent = 'Отправить заявку';
     }
   });
-  retryButton.addEventListener('click', () => {
-    if (sending) return;
-    dialog.close();
-    form.requestSubmit();
-  });
   dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  document.querySelector('#copy-quote').addEventListener('click', () => copyText(preview.value, status, preview));
+
 }
 
 // Cross-fade hero slide images every 10 seconds, with explicit pause and manual selection.
