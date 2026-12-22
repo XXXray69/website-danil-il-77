@@ -174,6 +174,23 @@ if (form) {
   const dialogTitle = document.querySelector('#quote-title');
   const sendStatus = document.querySelector('#quote-send-status');
   const retryButton = document.querySelector('#retry-quote');
+  const mailLink = document.createElement('a');
+  mailLink.className = 'btn outline';
+  mailLink.textContent = 'Открыть в почте';
+  mailLink.hidden = true;
+  document.querySelector('#copy-quote').after(mailLink);
+  const mailHint = document.createElement('p');
+  mailHint.className = 'form-note';
+  mailHint.hidden = true;
+  mailHint.textContent = 'Кнопка «Открыть в почте» создаст черновик. Проверьте текст и отправьте письмо вручную. Если почта не открылась, скопируйте заявку и пришлите её на ' + QUOTE_RECIPIENT + '.';
+  mailLink.parentNode.after(mailHint);
+  const isWebPage = ['https:', 'http:'].includes(location.protocol);
+  if (!isWebPage) {
+    const notice = form.querySelector('.quote-test-notice');
+    notice.querySelector('strong').textContent = 'Предпросмотр без отправки';
+    notice.querySelector('p').textContent = 'Для отправки откройте сайт через HTTP или HTTPS. При открытии файла с диска можно только скопировать заявку.';
+    submitButton.textContent = 'Показать заявку';
+  }
   let sending = false;
 
   function setSendStatus(title, message, state, retry = false) {
@@ -181,6 +198,13 @@ if (form) {
     sendStatus.textContent = message;
     sendStatus.dataset.state = state;
     retryButton.hidden = !retry;
+    mailHint.hidden = mailLink.hidden = state !== 'error';
+    if (!mailLink.hidden) {
+      mailLink.href = 'mailto:' + QUOTE_RECIPIENT + '?subject=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(preview.value.replace(/\n/g, '\r\n'));
+    } else {
+      mailLink.removeAttribute('href');
+    }
   }
 
   form.addEventListener('submit', async event => {
@@ -206,6 +230,11 @@ if (form) {
     preview.value = 'Тестовая заявка на перевозку ИЛ-77.\n\n' +
       Object.entries(application).map(([label, value]) => label + ': ' + value).join('\n');
     status.textContent = '';
+    if (!isWebPage) {
+      setSendStatus('Заявка не отправлена', 'Страница открыта с диска. Откройте сайт через веб-сервер или скопируйте заявку.', 'error');
+      if (!dialog.open) dialog.showModal();
+      return;
+    }
     sending = true;
     form.setAttribute('aria-busy', 'true');
     submitButton.disabled = true;
@@ -213,31 +242,38 @@ if (form) {
     setSendStatus('Отправляем заявку…', 'Пожалуйста, подождите. Не закрывайте страницу.', 'pending');
     if (!dialog.open) dialog.showModal();
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+    const timeout = setTimeout(() => controller.abort(), 30000);
 
     try {
       const response = await fetch(QUOTE_ENDPOINT, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-        body: JSON.stringify({
+        headers: {'Accept': 'application/json'},
+        // A regular form body needs no CORS preflight. Exclude query parameters and fragments.
+        body: new URLSearchParams({
+          _url: location.origin + location.pathname,
           _subject: subject,
           _template: 'table',
           ...application
         }),
         signal: controller.signal
       });
-      const result = await response.json();
-      const success = result.success === true || result.success === 'true';
-      const activation = /\b(activat(?:e|ed|ion)|confirm(?:ed|ation)?)\b/i.test(String(result.message || ''));
-      if (response.ok && activation) {
-        setSendStatus('Требуется подтверждение почты', 'Первый тест: получателю нужно открыть письмо от FormSubmit и подтвердить адрес. После подтверждения проверьте входящие и папку «Спам».', 'pending');
+      const result = await response.json().catch(() => null);
+      const success = result?.success === true || result?.success === 'true';
+      const message = String(result?.message || '');
+      const activation = /\b(?:activation (?:email|link|message|required)|(?:activate|confirm) (?:your|the|this) (?:form|e-?mail|address)|not (?:yet )?activated|needs? (?:to be )?activat(?:ed|ion)|confirmation (?:email|link))\b/i.test(message);
+      if (activation) {
+        setSendStatus('Форма ожидает активации', 'Владельцу сайта нужно один раз нажать Activate Form в письме от FormSubmit. Проверьте также папку «Спам». Отправителю заявки ничего подтверждать не нужно.', 'pending');
       } else if (response.ok && success) {
-        setSendStatus('Заявка принята сервисом', 'Сервис FormSubmit принял заявку для отправки на почту. В тестовом режиме проверьте входящие и папку «Спам»; при первом запуске потребуется подтверждение адреса.', 'success');
+        setSendStatus('Заявка принята сервисом', 'FormSubmit принял заявку для отправки на почту. Доставка в ящик пока не подтверждена.', 'success');
+      } else if (response.status === 429) {
+        setSendStatus('Слишком много попыток', 'Подождите несколько минут и попробуйте снова. Данные остались в форме.', 'error', true);
       } else {
-        setSendStatus('Не удалось отправить заявку', 'Сервис не подтвердил приём заявки. Данные сохранены в форме. Повторите попытку или скопируйте заявку.', 'error', true);
+        const reason = response.ok ? 'Сервис не подтвердил приём заявки.' : `Ответ FormSubmit — HTTP ${response.status}.`;
+        setSendStatus('Отправка не подтверждена', reason + ' Данные остались в форме. Можно скопировать заявку или повторить отправку.', 'error', true);
       }
     } catch (error) {
-      setSendStatus('Отправка не подтверждена', 'Нет подтверждения от сервиса. Проверьте интернет и при необходимости повторите отправку. Данные не потеряны. Если письмо уже поступило, повторять не нужно.', 'error', true);
+      const reason = controller.signal.aborted ? 'FormSubmit не ответил за 30 секунд.' : 'Не удалось получить ответ от FormSubmit.';
+      setSendStatus('Отправка не подтверждена', reason + ' Данные остались в форме. Повторная отправка может создать копию заявки.', 'error', true);
     } finally {
       clearTimeout(timeout);
       sending = false;
