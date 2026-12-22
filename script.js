@@ -366,7 +366,7 @@ if (slider) {
     const bearing = Math.atan2(-window.innerHeight, window.innerWidth) * 180 / Math.PI;
     const angle = Math.max(-52, Math.min(0, bearing + 12));
     overlay.style.setProperty('--flight-tilt', angle + 'deg');
-    overlay.innerHTML = '<div class="flight-position"><img class="flight-aircraft" src="assets/airplane-flight.webp" alt="" draggable="false"></div>';
+    overlay.innerHTML = '<div class="flight-position"><img class="flight-aircraft" src="assets/airplane-flight.webp?v=16" alt="" draggable="false"></div>';
     flight = overlay;
 
     let finished = false;
