@@ -4,8 +4,7 @@
    onto a sphere; routes and pins share the same 3D coordinate transforms. */
 (() => {
   const RAD = Math.PI / 180, TAU = Math.PI * 2;
-  const CENTER_LAT = 39 * RAD, START_LON = 57 * RAD;
-  const cp = Math.cos(CENTER_LAT), sp = Math.sin(CENTER_LAT);
+  const START_LON = 57 * RAD;
   const cityData = [
     ['Москва',55.76,37.62,3],['Санкт-Петербург',59.93,30.34,2],['Энгельс',51.50,46.12,3],
     ['Казань',55.79,49.12,2],['Екатеринбург',56.84,60.61,3],['Новосибирск',55.03,82.92,3],
@@ -45,6 +44,9 @@
     const canvas = stage.querySelector('canvas'), ctx = canvas.getContext('2d');
     if (!ctx || !window.IL77_EARTH_TEXTURE) return;
     const compact = stage.hasAttribute('data-compact');
+    const world = stage.hasAttribute('data-world');
+    const tilt = (world ? 23 : 39) * RAD;
+    const cp = Math.cos(tilt), sp = Math.sin(tilt);
     const card = stage.closest('[data-globe-card]') || stage;
     const toggle = card.querySelector('[data-globe-toggle]');
     const reset = card.querySelector('[data-globe-reset]');
@@ -67,7 +69,7 @@
       const dot=clamp(a.x*b.x+a.y*b.y+a.z*b.z,-1,1);
       const omega=Math.acos(dot);
       if (omega<.04 || omega>Math.PI-.03) return null;
-      const sin=Math.sin(omega), height=.07+Math.min(.19,omega*.19), samples=[];
+      const sin=Math.sin(omega), height=world ? .045+Math.min(.105,omega*.09) : .07+Math.min(.19,omega*.19), samples=[];
       for(let j=0;j<=42;j++){
         const t=j/42,k1=Math.sin((1-t)*omega)/sin,k2=Math.sin(t*omega)/sin;
         const h=1+Math.sin(Math.PI*t)*height;
@@ -75,7 +77,30 @@
       }
       return {a,b,samples,created,lifetime:12+Math.random()*8,speed:.22+Math.random()*.16};
     }
+    // Fixed corridors around the entire sphere stay visible even when rotated while paused.
+    const corridors = [
+      ['Москва','Пекин'],['Москва','Берлин'],['Энгельс','Дубай'],['Берлин','Каир'],
+      ['Каир','Найроби'],['Найроби','Кейптаун'],['Дубай','Найроби'],['Дубай','Дели'],
+      ['Дели','Шанхай'],['Пекин','Владивосток'],['Шанхай','Сингапур'],
+      ['Сингапур','Сидней'],['Токио','Гонолулу'],['Пекин','Анкоридж'],
+      ['Сидней','Окленд'],['Окленд','Гонолулу'],['Гонолулу','Лос-Анджелес'],
+      ['Анкоридж','Ванкувер'],['Ванкувер','Чикаго'],['Лос-Анджелес','Мехико'],
+      ['Лос-Анджелес','Нью-Йорк'],['Нью-Йорк','Лондон'],['Мехико','Сан-Паулу'],
+      ['Нью-Йорк','Сан-Паулу'],['Сан-Паулу','Буэнос-Айрес'],['Сан-Паулу','Кейптаун'],
+      ['Мадрид','Сан-Паулу'],['Лондон','Мадрид'],['Мадрид','Каир']
+    ];
+    const hubs = new Set(['Москва','Пекин','Найроби','Каир','Шанхай','Токио','Сидней',
+      'Лос-Анджелес','Нью-Йорк','Сан-Паулу','Лондон','Гонолулу','Сингапур','Кейптаун']);
     function seedRoutes(){
+      if(world){
+        routes=corridors.map(([a,b],i)=>{
+          const arc=route(cityByName.get(a),cityByName.get(b),-2-i*.23);
+          arc.lifetime=Infinity;
+          return arc;
+        });
+        nextRoute=Infinity;
+        return;
+      }
       routes=initialPairs.map(([a,b],i)=>route(cityByName.get(a),cityByName.get(b),-2-i*.23)).filter(Boolean);
       nextRoute=2.2;
     }
@@ -99,8 +124,8 @@
       dpr=Math.min(window.devicePixelRatio || 1,1.8);
       canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
       ctx.setTransform(dpr,0,0,dpr,0,0);
-      cx=width/2;cy=height*(compact?.52:.50);
-      radius=Math.min(width,height)*(compact?.465:.458);
+      cx=width/2;cy=height*(world ? .50 : compact?.52:.50);
+      radius=Math.min(width,height)*(world ? .428 : compact?.465:.458);
       // The textured sphere is rendered at an adaptive raster size, not a stretched flat map.
       size=Math.min(compact?500:760,Math.max(180,Math.round(radius*2*(dpr>1?1.15:1))));
       raster.width=raster.height=size;
@@ -189,6 +214,7 @@
     function drawRoutes(c,s){
       const active=new Set();
       for(const r of routes){
+        if(world && Math.max(point(r.a,c,s).z,point(r.b,c,s).z)<.08)continue;
         const age=clock-r.created;
         const alpha=clamp(age/.75,0,1)*clamp((r.lifetime-age)/1.8,0,1);
         if(alpha<=0)continue;
@@ -213,17 +239,19 @@
           ctx.beginPath();ctx.arc(p.x,p.y,4+Math.abs(pulse)*8,0,TAU);
           ctx.strokeStyle='rgba(243,192,103,'+((1-Math.abs(pulse))*.43*brightness)+')';
           ctx.lineWidth=.9;ctx.stroke();
-        }else if(city.priority>0){
+        }else if(world || city.priority>0){
           ctx.fillStyle='rgba(247,188,100,'+(brightness*.52)+')';
           ctx.beginPath();ctx.arc(p.x,p.y,1.3,0,TAU);ctx.fill();
         }
       }
       // Label collision suppression prevents city names piling up at the horizon.
       const labels=pins.filter(({city,p})=>active.has(city)&&p.z>.25)
-        .sort((a,b)=>(b.city.priority*2+b.p.z)-(a.city.priority*2+a.p.z));
+        .sort((a,b)=>world
+          ? (Number(hubs.has(b.city.name))-Number(hubs.has(a.city.name))) + b.p.z-a.p.z
+          : (b.city.priority*2+b.p.z)-(a.city.priority*2+a.p.z));
       ctx.font=(compact?'600 10px':'600 12px')+' Manrope, Arial, sans-serif';
       ctx.textBaseline='middle';
-      const placed=[];const max=compact?5:(width<500?5:9);
+      const placed=[];const max=world?(width<500?6:7):compact?5:(width<500?5:9);
       for(const {city,p} of labels){
         if(placed.length>=max)break;
         const w=ctx.measureText(city.name).width+14,h=compact?20:24;

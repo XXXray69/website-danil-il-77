@@ -1,0 +1,68 @@
+.hero h1 .hero-wordmark {
+  font-size:clamp(50px,5.75vw,94px);
+  letter-spacing:-.055em;
+  line-height:.97;
+  margin:18px 0 22px;
+}
+.hero h1,.hero h1 .hero-tagline {font-size:clamp(28px,3vw,48px)}
+.home-geography {background:#040916 url("assets/night-sky.webp") center / cover}
+.home-geography::before {background:linear-gradient(90deg,#050c1ae6,transparent 58%);opacity:1;mask-image:none}
+.globe-stage--compact::before {display:none}
+
+/* The body, chassis and wheelsets share a single hover target. */
+.services-preview {
+  --gap:clamp(18px,1.8vw,28px);
+  --track:linear-gradient(#a38a62,#48576b 40%,#09101a 41% 70%,#344053 71%) left bottom/100% 6px no-repeat;
+  column-gap:var(--gap);
+  background:var(--track);
+  padding-bottom:6px;
+}
+.services-preview .service-card {
+  position:relative;
+  overflow:visible;
+  border:0;
+  background:none;
+  box-shadow:none;
+  border-radius:0;
+  padding-bottom:34px;
+}
+.services-preview .service-body {
+  position:relative;
+  border:1px solid #576580;
+  border-top:3px solid #e0b972;
+  border-radius:8px 8px 3px 3px;
+  background:
+    linear-gradient(90deg,#101d30aa,transparent),
+    repeating-linear-gradient(90deg,transparent 0 25px,#030b1650 26px 28px,#b6d6ff12 29px 30px),
+    linear-gradient(145deg,#1b314e,#0f1c30);
+  box-shadow:inset 0 6px 0 #ffffff08,inset 0 -7px 0 #09152388;
+}
+.services-preview .service-card:hover .service-body {border-color:#d6ae6e}
+.services-preview .service-card::after {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:34px;
+  background:url("assets/bogie.svg") 8% bottom/94px 28px no-repeat,
+             url("assets/bogie.svg") 92% bottom/94px 28px no-repeat,
+             linear-gradient(#586781,#1f3048 30%,#0a1422 65%,#586781) top/100% 9px no-repeat;
+}
+.services-preview .service-card:not(:last-child)::before {
+  content:"";
+  position:absolute;
+  width:var(--gap);
+  left:100%;
+  bottom:24px;
+  height:10px;
+  background:linear-gradient(90deg,transparent 32%,#8d7655 32% 68%,transparent 68%),
+    linear-gradient(transparent 20%,#798698 20%,#25344a 75%,transparent 75%);
+}
+@media(max-width:760px) {
+  .hero h1 .hero-wordmark {font-size:clamp(33px,10.65vw,72px);margin:14px 0 17px}
+  .hero h1,.hero h1 .hero-tagline {font-size:clamp(22px,6.5vw,39px)}
+  .home-geography {background-position:66% center}
+  .services-preview {background:none;row-gap:25px;padding:0}
+  .services-preview .service-card {background:var(--track);padding-bottom:40px}
+  .services-preview .service-card::after {bottom:6px}
+  .services-preview .service-card::before {display:none}
+}
