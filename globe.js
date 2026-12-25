@@ -48,6 +48,8 @@
     const showCountries = stage.hasAttribute('data-countries');
     const countries = {
       'Москва':'Россия', 'Энгельс':'Россия', 'Владивосток':'Россия',
+      'Санкт-Петербург':'Россия', 'Казань':'Россия', 'Екатеринбург':'Россия',
+      'Новосибирск':'Россия', 'Иркутск':'Россия', 'Якутск':'Россия', 'Хабаровск':'Россия',
       'Пекин':'Китай', 'Шанхай':'Китай', 'Берлин':'Германия', 'Дубай':'ОАЭ',
       'Каир':'Египет', 'Найроби':'Кения', 'Кейптаун':'ЮАР', 'Дели':'Индия',
       'Сингапур':'Сингапур', 'Токио':'Япония', 'Сидней':'Австралия',
@@ -90,6 +92,9 @@
     }
     // Fixed corridors around the entire sphere stay visible even when rotated while paused.
     const corridors = [
+      ['Санкт-Петербург','Москва'],['Москва','Энгельс'],['Энгельс','Казань'],
+      ['Казань','Екатеринбург'],['Екатеринбург','Новосибирск'],['Новосибирск','Иркутск'],
+      ['Иркутск','Якутск'],['Иркутск','Хабаровск'],['Хабаровск','Владивосток'],
       ['Москва','Пекин'],['Москва','Берлин'],['Энгельс','Дубай'],['Берлин','Каир'],
       ['Каир','Найроби'],['Найроби','Кейптаун'],['Дубай','Найроби'],['Дубай','Дели'],
       ['Дели','Шанхай'],['Пекин','Владивосток'],['Шанхай','Сингапур'],
@@ -100,7 +105,7 @@
       ['Нью-Йорк','Сан-Паулу'],['Сан-Паулу','Буэнос-Айрес'],['Сан-Паулу','Кейптаун'],
       ['Мадрид','Сан-Паулу'],['Лондон','Мадрид'],['Мадрид','Каир']
     ];
-    const hubs = new Set(['Москва','Пекин','Найроби','Каир','Шанхай','Токио','Сидней',
+    const hubs = new Set(['Москва','Новосибирск','Владивосток','Энгельс','Якутск','Пекин','Найроби','Каир','Шанхай','Токио','Сидней',
       'Лос-Анджелес','Нью-Йорк','Сан-Паулу','Лондон','Гонолулу','Сингапур','Кейптаун']);
     function seedRoutes(){
       if(world){
@@ -262,8 +267,22 @@
           : (b.city.priority*2+b.p.z)-(a.city.priority*2+a.p.z));
       ctx.font=(compact?'600 10px':showCountries && width<500?'600 11px':'600 12px')+' Manrope, Arial, sans-serif';
       ctx.textBaseline='middle';
-      const placed=[];const max=world?(width<500?6:7):compact?5:(width<500?5:9);
-      for(const {city,p} of labels){
+      const placed=[];
+      // Reserve space for both domestic and international labels on the Eurasian view.
+      const domestic = item => countries[item.city.name] === 'Россия';
+      const russian = labels.filter(domestic);
+      // Cycle the regional labels as the globe turns, keeping the initial view stable on pause.
+      if(world && russian.length){
+        const offset=Math.floor(clock/7)%russian.length;
+        russian.push(...russian.splice(0,offset));
+      }
+      const abroad = labels.filter(item=>!domestic(item));
+      const limit = width<500 ? 3 : compact ? 4 : 5;
+      const max = world ? (width<500 ? 6 : 7) + Math.min(limit-1, Math.max(0,russian.length-1)) : compact?5:(width<500?5:9);
+      let shownRussian=0;
+      for(const {city,p} of (world ? russian.concat(abroad) : labels)){
+        const isRussian=countries[city.name]==='Россия';
+        if(world && isRussian && shownRussian>=limit)continue;
         if(placed.length>=max)break;
         const country=showCountries && countries[city.name]!==city.name ? countries[city.name] : '';
         const w=Math.max(ctx.measureText(city.name).width,ctx.measureText(country).width)+14;
@@ -274,6 +293,7 @@
         if(!pos)continue;
         const [x,y]=pos;
         placed.push({x,y,w,h});
+        if(isRussian)shownRussian++;
         ctx.strokeStyle='rgba(239,197,128,.40)';ctx.lineWidth=.8;
         ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(x<p.x?x+w:x,y<p.y?y+h:y);ctx.stroke();
         ctx.beginPath();
