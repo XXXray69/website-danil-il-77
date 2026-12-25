@@ -829,3 +829,16 @@ input:focus,select:focus,textarea:focus {background:#15243a;border-color:#e3ba78
 #quote-send-status[data-state="error"] {color:#ffd0c2}
 #quote-send-status[data-state="pending"] {color:#eacb96}
 #retry-quote[hidden] {display:none!important}
+
+.geo-hero {
+  background:#040916 url("assets/night-sky.webp") center / cover;
+}
+.geo-hero::before {
+  background:linear-gradient(90deg,#050c1ad9,transparent 58%);
+  mask-image:none;
+  opacity:1;
+}
+@media (max-width:760px) {
+  .geo-hero {background-position:66% center}
+  .geo-hero::before {background:linear-gradient(180deg,#050c1ad9,transparent 58%)}
+}
