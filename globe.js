@@ -45,6 +45,17 @@
     if (!ctx || !window.IL77_EARTH_TEXTURE) return;
     const compact = stage.hasAttribute('data-compact');
     const world = stage.hasAttribute('data-world');
+    const showCountries = stage.hasAttribute('data-countries');
+    const countries = {
+      'Москва':'Россия', 'Энгельс':'Россия', 'Владивосток':'Россия',
+      'Пекин':'Китай', 'Шанхай':'Китай', 'Берлин':'Германия', 'Дубай':'ОАЭ',
+      'Каир':'Египет', 'Найроби':'Кения', 'Кейптаун':'ЮАР', 'Дели':'Индия',
+      'Сингапур':'Сингапур', 'Токио':'Япония', 'Сидней':'Австралия',
+      'Гонолулу':'США', 'Анкоридж':'США', 'Окленд':'Новая Зеландия',
+      'Лос-Анджелес':'США', 'Нью-Йорк':'США', 'Ванкувер':'Канада', 'Чикаго':'США',
+      'Мехико':'Мексика', 'Лондон':'Великобритания', 'Сан-Паулу':'Бразилия',
+      'Буэнос-Айрес':'Аргентина', 'Мадрид':'Испания'
+    };
     const tilt = (world ? 23 : 39) * RAD;
     const cp = Math.cos(tilt), sp = Math.sin(tilt);
     const card = stage.closest('[data-globe-card]') || stage;
@@ -249,12 +260,14 @@
         .sort((a,b)=>world
           ? (Number(hubs.has(b.city.name))-Number(hubs.has(a.city.name))) + b.p.z-a.p.z
           : (b.city.priority*2+b.p.z)-(a.city.priority*2+a.p.z));
-      ctx.font=(compact?'600 10px':'600 12px')+' Manrope, Arial, sans-serif';
+      ctx.font=(compact?'600 10px':showCountries && width<500?'600 11px':'600 12px')+' Manrope, Arial, sans-serif';
       ctx.textBaseline='middle';
       const placed=[];const max=world?(width<500?6:7):compact?5:(width<500?5:9);
       for(const {city,p} of labels){
         if(placed.length>=max)break;
-        const w=ctx.measureText(city.name).width+14,h=compact?20:24;
+        const country=showCountries && countries[city.name]!==city.name ? countries[city.name] : '';
+        const w=Math.max(ctx.measureText(city.name).width,ctx.measureText(country).width)+14;
+        const h=country ? 36 : compact ? 20 : 24;
         const candidates=[[p.x+8,p.y-h-5],[p.x-w-8,p.y-h-5],[p.x+8,p.y+6],[p.x-w-8,p.y+6]];
         const pos=candidates.find(([x,y])=>x>=2&&y>=2&&x+w<=width-2&&y+h<=height-2&&
           !placed.some(q=>x<q.x+q.w+5&&x+w+5>q.x&&y<q.y+q.h+4&&y+h+4>q.y));
@@ -266,7 +279,11 @@
         ctx.beginPath();
         if(ctx.roundRect)ctx.roundRect(x,y,w,h,4);else ctx.rect(x,y,w,h);
         ctx.fillStyle='rgba(5,13,26,.89)';ctx.fill();ctx.strokeStyle='rgba(227,179,95,.32)';ctx.stroke();
-        ctx.fillStyle='#f9e6bd';ctx.fillText(city.name,x+7,y+h/2+.5);
+        ctx.fillStyle='#f9e6bd';ctx.fillText(city.name,x+7,y+(country ? 11 : h/2+.5));
+        if(country){
+          ctx.fillStyle='#bad1ea';
+          ctx.fillText(country,x+7,y+25);
+        }
       }
     }
 
