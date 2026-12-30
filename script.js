@@ -164,7 +164,7 @@ if (form) {
     if (validate([...step.querySelectorAll('input,select,textarea')])) scrollStep(button.dataset.next);
   }));
 
-  const QUOTE_RECIPIENT = 'pacanpacanskey@gmail.com';
+  const QUOTE_RECIPIENT = 'zayvka@il-77.ru';
   const QUOTE_ENDPOINT = 'https://formsubmit.co/ajax/' + QUOTE_RECIPIENT;
   const subject = 'ИЛ-77: заявка на перевозку';
   const submitButton = document.querySelector('#submit-quote');
